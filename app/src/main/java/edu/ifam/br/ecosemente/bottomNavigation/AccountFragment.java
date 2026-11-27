@@ -1,66 +1,81 @@
 package edu.ifam.br.ecosemente.bottomNavigation;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import edu.ifam.br.ecosemente.LoginActivity;
 import edu.ifam.br.ecosemente.R;
+import edu.ifam.br.ecosemente.auth.SessaoApp;
+import edu.ifam.br.ecosemente.dto.UsuarioDTO;
+import edu.ifam.br.ecosemente.interfaces.AuthAPI;
+import edu.ifam.br.ecosemente.service.SementeiraService;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link AccountFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class AccountFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
+    private TextView tvNome;
+    private TextView tvEmail;
 
     public AccountFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment AccountFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static AccountFragment newInstance(String param1, String param2) {
-        AccountFragment fragment = new AccountFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_account, container, false);
+        tvNome = view.findViewById(R.id.tvContaNome);
+        tvEmail = view.findViewById(R.id.tvContaEmail);
+        view.findViewById(R.id.btnSair).setOnClickListener(v -> sair(null));
+        mostrarDadosSalvos();
+        atualizarDoServidor();
+        return view;
+    }
+
+    private void mostrarDadosSalvos() {
+        tvNome.setText(SessaoApp.nome(requireContext()));
+        tvEmail.setText(SessaoApp.email(requireContext()));
+    }
+
+    private void atualizarDoServidor() {
+        final Context context = requireContext().getApplicationContext();
+        SementeiraService.createService(context, AuthAPI.class).eu().enqueue(new Callback<UsuarioDTO>() {
+            @Override
+            public void onResponse(Call<UsuarioDTO> call, Response<UsuarioDTO> response) {
+                if (!isAdded()) {
+                    return;
+                }
+                if (response.isSuccessful() && response.body() != null) {
+                    SessaoApp.atualizarUsuario(context, response.body());
+                    mostrarDadosSalvos();
+                } else if (response.code() == 401) {
+                    sair(getString(R.string.session_expired));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<UsuarioDTO> call, Throwable t) {
+            }
+        });
+    }
+
+    private void sair(@Nullable String aviso) {
+        SessaoApp.encerrar(requireContext());
+        Intent intent = new Intent(requireContext(), LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        if (aviso != null) {
+            intent.putExtra(LoginActivity.EXTRA_AVISO, aviso);
         }
-    }
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_account, container, false);
+        startActivity(intent);
+        requireActivity().finish();
     }
 }

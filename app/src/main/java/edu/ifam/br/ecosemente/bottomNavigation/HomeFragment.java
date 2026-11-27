@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -78,6 +79,8 @@ public class HomeFragment extends Fragment {
         View buttonVenda = view.findViewById(R.id.btnNomesCientificos);
         button.setOnClickListener(v -> gotToSemente());
         buttonVenda.setOnClickListener(v -> goToNomesCientificos());
+        view.findViewById(R.id.btnMinhaConta).setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.accountFragment2));
 
 
 

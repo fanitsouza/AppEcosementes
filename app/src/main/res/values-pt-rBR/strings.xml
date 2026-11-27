@@ -45,4 +45,26 @@
     <string name="select_buyer">Selecione um comprador</string>
     <string name="btnCancelarVenda">Cancelar Venda</string>
     <string name="Scientific_names">Nomes científicos</string>
+    <string name="login_title">Entrar</string>
+    <string name="login_subtitle">Use sua conta do EcoSemente. Ela também é sua conta do Sementeira.</string>
+    <string name="signup_title">Criar conta</string>
+    <string name="name">Nome</string>
+    <string name="password">Senha</string>
+    <string name="password_hint_new">Senha (mínimo de 8 caracteres)</string>
+    <string name="confirm_password">Confirmar senha</string>
+    <string name="btn_login">Entrar</string>
+    <string name="btn_create_account">Criar conta</string>
+    <string name="link_create_account">Não tem conta? Criar conta</string>
+    <string name="link_have_account">Já tem conta? Entrar</string>
+    <string name="error_fill_login">Informe e-mail e senha</string>
+    <string name="error_fill_all">Preencha todos os campos</string>
+    <string name="error_password_short">A senha deve ter pelo menos 8 caracteres</string>
+    <string name="error_password_mismatch">A confirmação não confere com a senha</string>
+    <string name="error_invalid_credentials">Credenciais inválidas</string>
+    <string name="error_server">Não foi possível falar com o servidor do Sementeira. Verifique a internet e tente de novo.</string>
+    <string name="error_unexpected">Algo deu errado. Tente de novo.</string>
+    <string name="session_expired">Sua sessão expirou. Entre novamente.</string>
+    <string name="my_account">Minha conta</string>
+    <string name="logout">Sair</string>
+    <string name="account_linked">Esta conta está vinculada ao Sementeira: as matrizes que você sincronizar aparecem no painel web.</string>
 </resources>
