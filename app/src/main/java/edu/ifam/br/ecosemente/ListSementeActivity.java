@@ -66,6 +66,17 @@ public class ListSementeActivity extends AppCompatActivity {
 
         // MUDANÇA: Configura o listener da busca
         configurarBusca();
+
+        com.google.android.material.bottomnavigation.BottomNavigationView bnv = findViewById(R.id.btnv_semente);
+        bnv.setOnItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.menuAddSemente) {
+                startActivity(new Intent(this, DetalheSementeActivity.class));
+            } else {
+                edu.ifam.br.ecosemente.navegacao.Navegacao.navegar(this, item.getItemId());
+            }
+            return false;
+        });
+        bnv.setOnItemReselectedListener(item -> { });
     }
 
     private void configurarBusca() {

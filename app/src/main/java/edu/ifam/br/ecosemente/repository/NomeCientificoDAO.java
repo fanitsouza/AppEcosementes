@@ -144,6 +144,20 @@ public class NomeCientificoDAO {
         cursor.close();
         return nc;
     }
+    public NomeCientifico buscarPorNome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            return null;
+        }
+        ensureOpen();
+        Cursor cursor = db.query("nome_cientifico", new String[]{"id", "nome", "nome_popular"},
+                "nome = ? COLLATE NOCASE", new String[]{nome.trim()}, null, null, null, "1");
+        NomeCientifico nc = null;
+        if (cursor.moveToFirst()) {
+            nc = cursorToNomeCientifico(cursor);
+        }
+        cursor.close();
+        return nc;
+    }
     // --- FIM DOS NOVOS MÉTODOS ---
 
     @SuppressLint("Range")

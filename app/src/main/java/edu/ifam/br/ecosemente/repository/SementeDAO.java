@@ -97,6 +97,23 @@ public class SementeDAO {
         return listar("SELECT * FROM semente WHERE " + PENDENTE + " ORDER BY id", new String[]{email == null ? "" : email});
     }
 
+    public Semente buscarDuplicada(String nome, Double latitude, Double longitude, Long ignorarId) {
+        if (nome == null || latitude == null || longitude == null || (latitude == 0.0 && longitude == 0.0)) {
+            return null;
+        }
+        String alvo = MesmaArvore.normalizar(nome);
+        for (Semente s : listar("SELECT * FROM semente WHERE NOT (latitude = 0 AND longitude = 0)", null)) {
+            if (ignorarId != null && s.getId() == ignorarId) {
+                continue;
+            }
+            if (alvo.equals(MesmaArvore.normalizar(s.getNome()))
+                    && MesmaArvore.distanciaEmMetros(latitude, longitude, s.getLatitude(), s.getLongitude()) <= MesmaArvore.RAIO_METROS) {
+                return s;
+            }
+        }
+        return null;
+    }
+
     public long contarPendentes(String email) {
         ensureOpen();
         return DatabaseUtils.queryNumEntries(sqLiteDatabase, "semente", PENDENTE, new String[]{email == null ? "" : email});

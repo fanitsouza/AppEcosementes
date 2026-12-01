@@ -37,6 +37,13 @@
     <string name="popular_name">Nome popular</string>
     <string name="popular_name_optional">Nome popular (opcional)</string>
     <string name="scientific_name">Nome científico</string>
+    <string name="scientific_name_hint">Nome científico (opcional)</string>
+    <string name="scientific_name_help">Escolha uma sugestão ou digite o nome. Se ele ainda não existir no catálogo, será cadastrado ao salvar.</string>
+    <string name="nav_scientific_names">Nomes</string>
+    <string name="btn_back">Voltar</string>
+    <string name="seed_duplicate_title">Matriz já cadastrada</string>
+    <string name="seed_duplicate_message">Já existe a matriz \"%1$s\" neste mesmo local (menos de 10 metros). Para mudar algum dado, abra o cadastro existente.</string>
+    <string name="seed_duplicate_open">Abrir cadastro</string>
     <string name="not_informed">Não informado</string>
     <string name="scientific_name_not_found">Nome científico não encontrado</string>
     <string name="scientific_name_removed">Nome científico removido do catálogo</string>

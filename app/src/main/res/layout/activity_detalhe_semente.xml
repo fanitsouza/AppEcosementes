@@ -23,7 +23,7 @@
         android:id="@+id/svCadastroSemente"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/bnvNavegacao"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_cadastro_header">
@@ -54,16 +54,28 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="4dp"/>
 
-            <TextView
+            <AutoCompleteTextView
                 android:id="@+id/tvNomeCientificoResultado"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="4dp"
                 android:background="@drawable/edit_text_shape"
+                android:completionThreshold="1"
+                android:hint="@string/scientific_name_hint"
+                android:inputType="textCapSentences"
                 android:padding="12dp"
-                android:text="@string/not_informed"
                 android:textColor="@color/black"
+                android:textColorHint="@color/green"
                 android:textSize="18sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginBottom="16dp"
+                android:text="@string/scientific_name_help"
+                android:textColor="@color/brown"
+                android:textSize="12sp" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -303,6 +315,20 @@
 
         </LinearLayout>
     </ScrollView>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bnvNavegacao"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        app:itemIconTint="@color/green"
+        app:itemTextColor="@color/green"
+        app:labelVisibilityMode="labeled"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:menu="@menu/navegacao_menu" />
+
 
     <ProgressBar
         android:id="@+id/pbCadastroSemente"

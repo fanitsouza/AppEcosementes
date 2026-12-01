@@ -17,6 +17,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -55,6 +56,8 @@ import edu.ifam.br.ecosemente.entity.Semente;
 import edu.ifam.br.ecosemente.repository.NomeCientificoDAO;
 import edu.ifam.br.ecosemente.repository.SementeDAO;
 import edu.ifam.br.ecosemente.sync.SincronizadorMatrizes;
+import edu.ifam.br.ecosemente.navegacao.Navegacao;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class DetalheSementeActivity extends AppCompatActivity {
 
@@ -66,7 +69,10 @@ public class DetalheSementeActivity extends AppCompatActivity {
     private Button btnDelete; // <-- ADICIONADO DE VOLTA
     private ScrollView svDetalheSemente;
     private ProgressBar pbDetalheSemente;
-    private TextView tvNomeCientificoResultado;
+    private AutoCompleteTextView tvNomeCientificoResultado;
+    private boolean nomeCientificoEditadoManualmente = false;
+    private boolean preenchendoAutomatico = false;
+    private boolean salvando = false;
     private TextView tvEpocaInicio;
     private TextView tvEpocaFim;
     private RadioGroup rgTipoCultivo;
@@ -113,6 +119,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detalhe_semente);
+        Navegacao.configurar(this, (BottomNavigationView) findViewById(R.id.bnvNavegacao), R.id.menuMatrizes, false);
 
         // --- Inicialização de DAOs e GPS ---
         sementeDAO = new SementeDAO(this);
@@ -406,6 +413,27 @@ public class DetalheSementeActivity extends AppCompatActivity {
     }
 
     private void configurarBuscaNomeCientifico() {
+        List<String> nomes = new java.util.ArrayList<>();
+        for (NomeCientifico nc : nomeCientificoDAO.listarTodos()) {
+            nomes.add(nc.getNome());
+        }
+        tvNomeCientificoResultado.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, nomes));
+
+        tvNomeCientificoResultado.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (!preenchendoAutomatico) {
+                    nomeCientificoEditadoManualmente = s.toString().trim().length() > 0;
+                }
+            }
+        });
+
         etNomePopular.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -415,33 +443,54 @@ public class DetalheSementeActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                // Evita crash se o DAO não estiver aberto (ex: durante a criação)
-                if (nomeCientificoDAO == null) return;
-
-                String nomePopularDigitado = s.toString().trim();
-                if (nomePopularDigitado.isEmpty()) {
-                    tvNomeCientificoResultado.setText(R.string.not_informed);
-                    nomeCientificoEncontradoId = null;
+                if (nomeCientificoDAO == null || nomeCientificoEditadoManualmente) {
                     return;
                 }
-
-                // Busca no banco
-                NomeCientifico nc = nomeCientificoDAO.buscarPorNomePopular(nomePopularDigitado);
-                //System.out.println("Resultado do nome cientifico: " + nc.getNome());
-
-                if (nc != null) {
-                    // Encontrou!
-                    System.out.println("Resultado do nome cientifico: " + nc.getNome());
-                    tvNomeCientificoResultado.setText(nc.getNome());
-                    nomeCientificoEncontradoId = nc.getId();
-                } else {
-                    // Não encontrou
-                    System.out.println("Resultado do nome cientifico: NULL para a busca por '" + nomePopularDigitado + "'");
-                    tvNomeCientificoResultado.setText(R.string.scientific_name_not_found);
-                    nomeCientificoEncontradoId = null;
-                }
+                String nomePopularDigitado = s.toString().trim();
+                NomeCientifico nc = nomePopularDigitado.isEmpty() ? null : nomeCientificoDAO.buscarPorNomePopular(nomePopularDigitado);
+                preenchendoAutomatico = true;
+                tvNomeCientificoResultado.setText(nc != null ? nc.getNome() : "");
+                tvNomeCientificoResultado.dismissDropDown();
+                preenchendoAutomatico = false;
             }
         });
+    }
+
+    private Long resolverNomeCientifico(String nomePopular) {
+        String texto = tvNomeCientificoResultado.getText().toString().trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+        NomeCientifico existente = nomeCientificoDAO.buscarPorNome(texto);
+        if (existente != null) {
+            return existente.getId();
+        }
+        long novo = nomeCientificoDAO.inserir(texto, nomePopular);
+        return novo > 0 ? novo : null;
+    }
+
+    private boolean existeDuplicada(Semente semente, Long ignorarId) {
+        Semente igual = sementeDAO.buscarDuplicada(semente.getNome(), semente.getLatitude(), semente.getLongitude(), ignorarId);
+        if (igual == null) {
+            return false;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.seed_duplicate_title)
+                .setMessage(getString(R.string.seed_duplicate_message, igual.getNome()))
+                .setNegativeButton(R.string.btn_back, null)
+                .setPositiveButton(R.string.seed_duplicate_open, (d, w) -> {
+                    Intent intent = new Intent(this, DetalheSementeActivity.class);
+                    intent.putExtra("id", igual.getId());
+                    startActivity(intent);
+                    finish();
+                })
+                .show();
+        return true;
+    }
+
+    private void liberarBotaoSalvar() {
+        salvando = false;
+        btnConfirmar.setEnabled(true);
     }
 
 
@@ -509,12 +558,12 @@ public class DetalheSementeActivity extends AppCompatActivity {
                 this.nomeCientificoEncontradoId = nc.getId();
             } else {
                 // ID existe na semente, mas não no banco (ex: foi deletado)
-                tvNomeCientificoResultado.setText(R.string.scientific_name_removed);
+                tvNomeCientificoResultado.setText("");
                 this.nomeCientificoEncontradoId = null; // Zera para não salvar lixo
             }
         } else {
             // Semente não tem nome científico associado
-            tvNomeCientificoResultado.setText(R.string.not_informed);
+            tvNomeCientificoResultado.setText("");
             this.nomeCientificoEncontradoId = null;
         }
 
@@ -580,7 +629,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
         tvLatitude.setText(R.string.latitude_waiting);
         tvLongitude.setText(R.string.longitude_waiting);
         ivImagem.setImageResource(android.R.drawable.ic_menu_gallery);
-        tvNomeCientificoResultado.setText(R.string.not_informed);
+        tvNomeCientificoResultado.setText("");
         this.nomeCientificoEncontradoId = null;
 
         rgTipoCultivo.clearCheck();
@@ -648,17 +697,21 @@ public class DetalheSementeActivity extends AppCompatActivity {
     private void saveSemente() {
         Semente semente = getSementeFromEditText();
 
-        if (!validarCampos(semente)) {
+        if (salvando || !validarCampos(semente) || existeDuplicada(semente, null)) {
             return;
         }
+        salvando = true;
+        btnConfirmar.setEnabled(false);
 
         try {
+            semente.setNomeCientificoId(resolverNomeCientifico(semente.getNome()));
             sementeDAO.insert(semente);
             Toast.makeText(this, R.string.seed_saved, Toast.LENGTH_LONG).show();
             enviarSeHouverInternet();
             finish();
         } catch (Exception e) {
             Toast.makeText(this, getString(R.string.seed_error_save, e.getMessage()), Toast.LENGTH_LONG).show();
+            liberarBotaoSalvar();
             e.printStackTrace();
         }
     }
@@ -667,17 +720,21 @@ public class DetalheSementeActivity extends AppCompatActivity {
     private void updateSemente(Long id) {
         Semente semente = getSementeFromEditText();
 
-        if (!validarCampos(semente)) {
+        if (salvando || !validarCampos(semente) || existeDuplicada(semente, id)) {
             return;
         }
+        salvando = true;
+        btnConfirmar.setEnabled(false);
 
         try {
+            semente.setNomeCientificoId(resolverNomeCientifico(semente.getNome()));
             sementeDAO.update(id, semente);
             Toast.makeText(this, R.string.seed_updated, Toast.LENGTH_LONG).show();
             enviarSeHouverInternet();
             finish();
         } catch (Exception e) {
             Toast.makeText(this, getString(R.string.seed_error_update, e.getMessage()), Toast.LENGTH_LONG).show();
+            liberarBotaoSalvar();
             e.printStackTrace();
         }
     }
