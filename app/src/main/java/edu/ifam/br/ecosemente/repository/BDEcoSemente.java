@@ -12,7 +12,7 @@ public class BDEcoSemente extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "ecosementedb";
 
-    private static final int DATABASE_VERSION = 9;
+    private static final int DATABASE_VERSION = 10;
 
     public BDEcoSemente(Context context){
         super(context, DATABASE_NAME, null,DATABASE_VERSION);
@@ -72,6 +72,7 @@ public class BDEcoSemente extends SQLiteOpenHelper {
                         "FOREIGN KEY (nome_cientifico_id) REFERENCES nome_cientifico(id))"
         );
         sqLiteDatabase.execSQL("CREATE UNIQUE INDEX idx_semente_uuid ON semente(uuid)");
+        criarTabelaExclusoes(sqLiteDatabase);
 
         sqLiteDatabase.execSQL(
                 "CREATE TABLE item_venda (" +
@@ -99,6 +100,16 @@ public class BDEcoSemente extends SQLiteOpenHelper {
         if (oldVersion < 9) {
             migrarParaVersao9(db);
         }
+        if (oldVersion < 10) {
+            criarTabelaExclusoes(db);
+        }
+    }
+
+    private void criarTabelaExclusoes(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS semente_excluida (" +
+                "uuid TEXT PRIMARY KEY," +
+                "conta_email TEXT," +
+                "excluida_em TEXT)");
     }
 
     private void migrarParaVersao9(SQLiteDatabase db) {

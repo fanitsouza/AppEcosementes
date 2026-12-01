@@ -110,7 +110,11 @@ public final class SincronizadorMatrizes {
         NomeCientificoDAO nomeDAO = new NomeCientificoDAO(app);
         try {
             List<Semente> pendentes = sementeDAO.listarPendentes(email);
-            if (pendentes.isEmpty()) {
+            List<String> exclusoes = sementeDAO.listarExclusoesPendentes(email);
+            if (exclusoes.size() > MAX_POR_ENVIO) {
+                exclusoes = new ArrayList<>(exclusoes.subList(0, MAX_POR_ENVIO));
+            }
+            if (pendentes.isEmpty() && exclusoes.isEmpty()) {
                 return new Resultado(Situacao.NADA_PENDENTE, 0, 0, app.getString(R.string.sync_tudo_em_dia));
             }
             if (!temInternet(app)) {
@@ -120,9 +124,11 @@ public final class SincronizadorMatrizes {
             SyncAPI api = SementeiraService.createService(app, SyncAPI.class);
             int enviadas = 0;
             int erros = 0;
+            int removidas = 0;
             String ultimoErro = null;
-            for (int inicio = 0; inicio < pendentes.size(); inicio += MAX_POR_ENVIO) {
-                List<Semente> lote = pendentes.subList(inicio, Math.min(pendentes.size(), inicio + MAX_POR_ENVIO));
+            for (int inicio = 0; inicio == 0 || inicio < pendentes.size(); inicio += MAX_POR_ENVIO) {
+                List<Semente> lote = pendentes.subList(Math.min(inicio, pendentes.size()), Math.min(pendentes.size(), inicio + MAX_POR_ENVIO));
+                List<String> exclusoesDoLote = inicio == 0 ? exclusoes : new ArrayList<>();
                 Map<String, String> versaoEnviada = new HashMap<>();
                 List<SyncDTO.Matriz> matrizes = new ArrayList<>();
                 for (Semente s : lote) {
@@ -133,7 +139,7 @@ public final class SincronizadorMatrizes {
 
                 Response<SyncDTO.Resposta> resposta;
                 try {
-                    resposta = api.enviarMatrizes(new SyncDTO.Requisicao(dispositivo(), matrizes)).execute();
+                    resposta = api.enviarMatrizes(new SyncDTO.Requisicao(dispositivo(), matrizes, exclusoesDoLote)).execute();
                 } catch (IOException e) {
                     return parcial(app, enviadas, erros, Situacao.SEM_INTERNET, app.getString(R.string.sync_sem_internet));
                 }
@@ -149,6 +155,12 @@ public final class SincronizadorMatrizes {
                 if (!resposta.isSuccessful() || resposta.body() == null) {
                     return parcial(app, enviadas, erros, Situacao.FALHOU,
                             SementeiraService.mensagemDeErro(resposta, app.getString(R.string.error_unexpected)));
+                }
+
+                List<String> confirmadas = resposta.body().getExclusoesConfirmadas();
+                if (confirmadas != null) {
+                    sementeDAO.confirmarExclusoes(confirmadas);
+                    removidas += confirmadas.size();
                 }
 
                 List<SyncDTO.Resultado> resultados = resposta.body().getResultados();
@@ -171,6 +183,10 @@ public final class SincronizadorMatrizes {
             String mensagem = erros == 0
                     ? app.getResources().getQuantityString(R.plurals.sync_enviadas, enviadas, enviadas)
                     : app.getString(R.string.sync_com_erros, enviadas, erros, ultimoErro);
+            if (removidas > 0) {
+                String exclusoesTexto = app.getResources().getQuantityString(R.plurals.sync_exclusoes, removidas, removidas);
+                mensagem = enviadas == 0 && erros == 0 ? exclusoesTexto : mensagem + " " + exclusoesTexto;
+            }
             SessaoApp.registrarSincronizacao(app, DataHora.agora(), mensagem);
             return new Resultado(erros == 0 ? Situacao.CONCLUIDA : Situacao.FALHOU, enviadas, erros, mensagem);
         } finally {

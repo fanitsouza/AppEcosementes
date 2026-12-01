@@ -42,7 +42,7 @@
     <string name="nav_scientific_names">Nomes</string>
     <string name="btn_back">Voltar</string>
     <string name="seed_duplicate_title">Matriz já cadastrada</string>
-    <string name="seed_duplicate_message">Já existe a matriz \"%1$s\" neste mesmo local (menos de 10 metros). Para mudar algum dado, abra o cadastro existente.</string>
+    <string name="seed_duplicate_message">Já existe a matriz \"%1$s\", da mesma espécie, neste mesmo local (menos de 10 metros). Cada árvore só pode ser cadastrada uma vez. Para mudar algum dado, abra o cadastro existente.</string>
     <string name="seed_duplicate_open">Abrir cadastro</string>
     <string name="not_informed">Não informado</string>
     <string name="scientific_name_not_found">Nome científico não encontrado</string>
@@ -81,7 +81,8 @@
     <string name="seed_error_delete">Não foi possível excluir a matriz: %1$s</string>
     <string name="seed_delete_title">Excluir esta matriz?</string>
     <string name="seed_delete_confirm">A matriz será apagada deste aparelho. Esta ação não pode ser desfeita.</string>
-    <string name="seed_delete_confirm_synced">A matriz será apagada deste aparelho, mas continuará no painel do Sementeira, porque exclusões ainda não são sincronizadas.</string>
+    <string name="seed_delete_confirm_synced">A matriz será apagada deste aparelho e também do painel do Sementeira na próxima sincronização. Esta ação não pode ser desfeita.</string>
+    <string name="seed_error_coordinates">Capture as coordenadas da matriz antes de salvar. Elas garantem que a mesma árvore não seja cadastrada duas vezes.</string>
 
     <string name="permission_gps_denied">Permissão de localização negada.</string>
     <string name="permission_camera_denied">Permissão de câmera negada.</string>
@@ -175,6 +176,10 @@
     <plurals name="sync_enviadas">
         <item quantity="one">%d matriz sincronizada com o Sementeira.</item>
         <item quantity="other">%d matrizes sincronizadas com o Sementeira.</item>
+    </plurals>
+    <plurals name="sync_exclusoes">
+        <item quantity="one">%d exclusão enviada ao Sementeira.</item>
+        <item quantity="other">%d exclusões enviadas ao Sementeira.</item>
     </plurals>
     <string name="sync_com_erros">%1$d enviada(s) e %2$d com erro. Último erro: %3$s</string>
     <string name="sync_nunca">Ainda não houve sincronização neste aparelho.</string>

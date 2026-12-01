@@ -470,7 +470,8 @@ public class DetalheSementeActivity extends AppCompatActivity {
     }
 
     private boolean existeDuplicada(Semente semente, Long ignorarId) {
-        Semente igual = sementeDAO.buscarDuplicada(semente.getNome(), semente.getLatitude(), semente.getLongitude(), ignorarId);
+        Semente igual = sementeDAO.buscarDuplicada(semente.getNome(), tvNomeCientificoResultado.getText().toString(),
+                semente.getLatitude(), semente.getLongitude(), ignorarId);
         if (igual == null) {
             return false;
         }
@@ -687,6 +688,12 @@ public class DetalheSementeActivity extends AppCompatActivity {
 
         if (semente.getTamanhoPorte() == null || semente.getTamanhoPorte().trim().isEmpty()) {
             Toast.makeText(this, R.string.seed_error_size, Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        if (semente.getLatitude() == null || semente.getLongitude() == null
+                || (semente.getLatitude() == 0.0 && semente.getLongitude() == 0.0)) {
+            Toast.makeText(this, R.string.seed_error_coordinates, Toast.LENGTH_LONG).show();
             return false;
         }
 

@@ -10,10 +10,12 @@ public final class SyncDTO {
     public static class Requisicao {
         private final String dispositivo;
         private final List<Matriz> matrizes;
+        private final List<String> excluidas;
 
-        public Requisicao(String dispositivo, List<Matriz> matrizes) {
+        public Requisicao(String dispositivo, List<Matriz> matrizes, List<String> excluidas) {
             this.dispositivo = dispositivo;
             this.matrizes = matrizes;
+            this.excluidas = excluidas;
         }
     }
 
@@ -56,8 +58,10 @@ public final class SyncDTO {
         private int atualizadas;
         private int ignoradas;
         private int erros;
+        private int excluidas;
         private String sincronizadoEm;
         private List<Resultado> resultados;
+        private List<String> exclusoesConfirmadas;
 
         public int getRecebidas() { return recebidas; }
         public int getCriadas() { return criadas; }
@@ -66,6 +70,8 @@ public final class SyncDTO {
         public int getErros() { return erros; }
         public String getSincronizadoEm() { return sincronizadoEm; }
         public List<Resultado> getResultados() { return resultados; }
+        public int getExcluidas() { return excluidas; }
+        public List<String> getExclusoesConfirmadas() { return exclusoesConfirmadas; }
     }
 
     public static class Resultado {

@@ -97,18 +97,29 @@ public class SementeDAO {
         return listar("SELECT * FROM semente WHERE " + PENDENTE + " ORDER BY id", new String[]{email == null ? "" : email});
     }
 
-    public Semente buscarDuplicada(String nome, Double latitude, Double longitude, Long ignorarId) {
+    public Semente buscarDuplicada(String nome, String nomeCientifico, Double latitude, Double longitude, Long ignorarId) {
         if (nome == null || latitude == null || longitude == null || (latitude == 0.0 && longitude == 0.0)) {
             return null;
         }
-        String alvo = MesmaArvore.normalizar(nome);
-        for (Semente s : listar("SELECT * FROM semente WHERE NOT (latitude = 0 AND longitude = 0)", null)) {
-            if (ignorarId != null && s.getId() == ignorarId) {
-                continue;
-            }
-            if (alvo.equals(MesmaArvore.normalizar(s.getNome()))
-                    && MesmaArvore.distanciaEmMetros(latitude, longitude, s.getLatitude(), s.getLongitude()) <= MesmaArvore.RAIO_METROS) {
-                return s;
+        ensureOpen();
+        String alvoPopular = MesmaArvore.normalizar(nome);
+        String alvoCientifico = MesmaArvore.normalizar(nomeCientifico);
+        String sql = "SELECT s.*, nc.nome AS nc_nome FROM semente s LEFT JOIN nome_cientifico nc ON nc.id = s.nome_cientifico_id"
+                + " WHERE NOT (s.latitude = 0 AND s.longitude = 0)";
+        try (Cursor c = sqLiteDatabase.rawQuery(sql, null)) {
+            int colunaCientifico = c.getColumnIndex("nc_nome");
+            while (c.moveToNext()) {
+                Semente s = cursorToSemente(c);
+                if (ignorarId != null && s.getId() == ignorarId) {
+                    continue;
+                }
+                boolean mesmoPopular = alvoPopular.equals(MesmaArvore.normalizar(s.getNome()));
+                boolean mesmoCientifico = !alvoCientifico.isEmpty()
+                        && alvoCientifico.equals(MesmaArvore.normalizar(c.getString(colunaCientifico)));
+                if ((mesmoPopular || mesmoCientifico)
+                        && MesmaArvore.distanciaEmMetros(latitude, longitude, s.getLatitude(), s.getLongitude()) <= MesmaArvore.RAIO_METROS) {
+                    return s;
+                }
             }
         }
         return null;
@@ -116,7 +127,9 @@ public class SementeDAO {
 
     public long contarPendentes(String email) {
         ensureOpen();
-        return DatabaseUtils.queryNumEntries(sqLiteDatabase, "semente", PENDENTE, new String[]{email == null ? "" : email});
+        String[] args = new String[]{email == null ? "" : email};
+        return DatabaseUtils.queryNumEntries(sqLiteDatabase, "semente", PENDENTE, args)
+                + DatabaseUtils.queryNumEntries(sqLiteDatabase, "semente_excluida", "conta_email IS NULL OR conta_email = ?", args);
     }
 
     private ContentValues sementeToContentValues(Semente semente) {
@@ -155,7 +168,45 @@ public class SementeDAO {
 
     public void delete(long id){
         ensureOpen();
-        sqLiteDatabase.delete("semente", "id = ?", new String[]{Long.toString(id)});
+        Semente semente = getSemente(id);
+        sqLiteDatabase.beginTransaction();
+        try {
+            if (semente != null && semente.getUuid() != null && semente.getSincronizadoEm() != null) {
+                ContentValues cv = new ContentValues();
+                cv.put("uuid", semente.getUuid());
+                String email = semente.getContaEmail() != null ? semente.getContaEmail() : SessaoApp.email(context);
+                cv.put("conta_email", email == null || email.isEmpty() ? null : email);
+                cv.put("excluida_em", DataHora.agora());
+                sqLiteDatabase.insertWithOnConflict("semente_excluida", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+            }
+            sqLiteDatabase.delete("semente", "id = ?", new String[]{Long.toString(id)});
+            sqLiteDatabase.setTransactionSuccessful();
+        } finally {
+            sqLiteDatabase.endTransaction();
+        }
+    }
+
+    public List<String> listarExclusoesPendentes(String email) {
+        ensureOpen();
+        List<String> uuids = new ArrayList<>();
+        try (Cursor c = sqLiteDatabase.rawQuery(
+                "SELECT uuid FROM semente_excluida WHERE conta_email IS NULL OR conta_email = ? ORDER BY excluida_em",
+                new String[]{email == null ? "" : email})) {
+            while (c.moveToNext()) {
+                uuids.add(c.getString(0));
+            }
+        }
+        return uuids;
+    }
+
+    public void confirmarExclusoes(List<String> uuids) {
+        if (uuids == null || uuids.isEmpty()) {
+            return;
+        }
+        ensureOpen();
+        for (String uuid : uuids) {
+            sqLiteDatabase.delete("semente_excluida", "uuid = ?", new String[]{uuid});
+        }
     }
 
     public void marcarSincronizada(String uuid, String atualizadoEmEnviado, String email) {
