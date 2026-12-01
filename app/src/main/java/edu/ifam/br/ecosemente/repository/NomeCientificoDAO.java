@@ -25,6 +25,12 @@ public class NomeCientificoDAO {
         db = helper.getWritableDatabase();
     }
 
+    private void ensureOpen() {
+        if (db == null || !db.isOpen()) {
+            open();
+        }
+    }
+
     public void close() {
         helper.close();
     }
@@ -37,6 +43,7 @@ public class NomeCientificoDAO {
         if (nomeCientifico == null || nomeCientifico.trim().isEmpty()) {
             return -1; // Não insere nulo ou vazio
         }
+        ensureOpen();
         ContentValues values = new ContentValues();
         values.put("nome", nomeCientifico.trim());
         values.put("nome_popular", nomePopular != null ? nomePopular.trim() : null);
@@ -49,6 +56,7 @@ public class NomeCientificoDAO {
      * Lista todos os nomes científicos em ordem alfabética.
      */
     public List<NomeCientifico> listarTodos() {
+        ensureOpen();
         List<NomeCientifico> lista = new ArrayList<>();
         // Adiciona a nova coluna 'nome_popular'
         Cursor cursor = db.query("nome_cientifico", new String[]{"id", "nome", "nome_popular"},
@@ -65,6 +73,7 @@ public class NomeCientificoDAO {
      * Atualiza um nome científico existente.
      */
     public int atualizar(NomeCientifico nc) {
+        ensureOpen();
         ContentValues values = new ContentValues();
         values.put("nome", nc.getNome().trim());
         values.put("nome_popular", nc.getNomePopular() != null ? nc.getNomePopular().trim() : null);
@@ -78,6 +87,7 @@ public class NomeCientificoDAO {
      * Pode lançar SQLiteConstraintException se o nome estiver em uso.
      */
     public int deletar(NomeCientifico nc) throws SQLiteConstraintException {
+        ensureOpen();
         return db.delete("nome_cientifico", "id = ?",
                 new String[]{String.valueOf(nc.getId())});
     }
@@ -89,6 +99,7 @@ public class NomeCientificoDAO {
      * Necessário para a tela de DetalheSemente (Modo Edição).
      */
     public NomeCientifico buscarPorId(long id) {
+        ensureOpen();
         Cursor cursor = db.query("nome_cientifico", new String[]{"id", "nome", "nome_popular"},
                 "id = ?", new String[]{String.valueOf(id)}, null, null, null);
 
@@ -109,6 +120,7 @@ public class NomeCientificoDAO {
         if (nomePopular == null || nomePopular.trim().isEmpty()) {
             return null;
         }
+        ensureOpen();
 
         // --- INÍCIO DA CORREÇÃO ---
 

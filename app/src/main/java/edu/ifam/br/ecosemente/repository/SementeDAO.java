@@ -24,6 +24,12 @@ public class SementeDAO {
         sqLiteDatabase = helper.getWritableDatabase();
     }
 
+    private void ensureOpen() {
+        if (sqLiteDatabase == null || !sqLiteDatabase.isOpen()) {
+            open();
+        }
+    }
+
     public void close() {
         helper.close();
     }
@@ -62,6 +68,7 @@ public class SementeDAO {
      * Retorna uma lista de todas as sementes.
      */
     public List<Semente> getSemente(){
+        ensureOpen();
         List<Semente> sementes = new ArrayList<>();
         String sql = "SELECT * FROM semente";
         Cursor cSementes = sqLiteDatabase.rawQuery(sql, null);
@@ -79,6 +86,7 @@ public class SementeDAO {
      * Retorna uma semente específica pelo seu ID.
      */
     public Semente getSemente(Long id){
+        ensureOpen();
         String sql = " SELECT * FROM semente WHERE id = ? ";
         String[] selectionArgs = {Long.toString(id)};
         Cursor cSementes = sqLiteDatabase.rawQuery(sql, selectionArgs);
@@ -121,11 +129,13 @@ public class SementeDAO {
     }
 
     public void insert(Semente semente){
+        ensureOpen();
         ContentValues cv = sementeToContentValues(semente);
         sqLiteDatabase.insert("semente", null, cv);
     }
 
     public void update(long id, Semente semente){
+        ensureOpen();
         ContentValues cv = sementeToContentValues(semente);
         String whereClause = "id = ?";
         String[] whereArgs = {Long.toString(id)};
@@ -133,6 +143,7 @@ public class SementeDAO {
     }
 
     public void delete(long id){
+        ensureOpen();
         String whereClause = "id = ?";
         String[] whereArgs = {Long.toString(id)};
         sqLiteDatabase.delete("semente", whereClause, whereArgs);

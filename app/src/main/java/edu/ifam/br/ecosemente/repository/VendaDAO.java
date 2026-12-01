@@ -84,32 +84,32 @@ public class VendaDAO {
     }
 
     public Venda buscarPorId(long id) {
-        Cursor cursor = sqLiteDatabase.query("venda", null, "id = ?", new String[]{String.valueOf(id)}, null, null, null);
-        if (cursor.moveToFirst()) {
-            Venda v = new Venda();
-            v.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
-            try {
-                String dataString = cursor.getString(cursor.getColumnIndexOrThrow("data_venda"));
+        try (Cursor cursor = sqLiteDatabase.query("venda", null, "id = ?", new String[]{String.valueOf(id)}, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                Venda v = new Venda();
+                v.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
+                try {
+                    String dataString = cursor.getString(cursor.getColumnIndexOrThrow("data_venda"));
 
-                // Defina o formato da sua data string (ajuste conforme seu formato)
-                SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); // Exemplo para formato comum de banco de dados
+                    // Defina o formato da sua data string (ajuste conforme seu formato)
+                    SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); // Exemplo para formato comum de banco de dados
 
-                // Converta a String para Date
-                Date dataVenda = formato.parse(dataString);
+                    // Converta a String para Date
+                    Date dataVenda = formato.parse(dataString);
 
-                // Atribua ao seu objeto
-                v.setDataVenda(dataVenda);
+                    // Atribua ao seu objeto
+                    v.setDataVenda(dataVenda);
 
-            } catch (ParseException e) {
-                e.printStackTrace();
-                // Trate o erro conforme necessário - pode definir uma data padrão ou null
-                v.setDataVenda(null); // ou new Date() para data atual, por exemplo
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                    // Trate o erro conforme necessário - pode definir uma data padrão ou null
+                    v.setDataVenda(null); // ou new Date() para data atual, por exemplo
+                }
+                v.setValorTotal(cursor.getFloat(cursor.getColumnIndexOrThrow("valor_total")));
+                v.setComprador(compradorDAO.buscarPorId(cursor.getLong(cursor.getColumnIndexOrThrow("comprador_id"))));
+                return v;
             }
-            v.setValorTotal(cursor.getFloat(cursor.getColumnIndexOrThrow("valor_total")));
-            v.setComprador(compradorDAO.buscarPorId(cursor.getLong(cursor.getColumnIndexOrThrow("comprador_id"))));
-            cursor.close();
-            return v;
+            return null;
         }
-        return null;
     }
 }

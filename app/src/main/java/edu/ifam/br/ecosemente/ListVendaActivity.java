@@ -48,8 +48,6 @@ public class ListVendaActivity extends AppCompatActivity {
             return insets;
         });
 
-        setContentView(R.layout.activity_list_venda);
-
         recyclerView = findViewById(R.id.recyclerViewVenda);
         pbVendaList = findViewById(R.id.pbListVenda);
         pbVendaList.setVisibility(View.INVISIBLE);

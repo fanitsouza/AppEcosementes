@@ -179,6 +179,9 @@ public class DetalheSementeActivity extends AppCompatActivity {
                 nomeCientificoDAO.open();
                 getSemente(id); // Carrega os dados do DB
                 // Não feche os DAOs, onPause() cuidará disso.
+            } else {
+                pbDetalheSemente.setVisibility(View.INVISIBLE);
+                svDetalheSemente.setVisibility(View.VISIBLE);
             }
         } else {
             // MODO CADASTRO
@@ -206,7 +209,8 @@ public class DetalheSementeActivity extends AppCompatActivity {
     // (Esta parte está correta e permanece igual)
     private void registrarLaunchersPermissao() {
         locationPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-            if (Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
+            if (Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))
+                    || Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION))) {
                 buscarUltimaLocalizacao();
             } else {
                 Toast.makeText(this, "Permissão de GPS negada.", Toast.LENGTH_SHORT).show();
@@ -294,7 +298,9 @@ public class DetalheSementeActivity extends AppCompatActivity {
     // --- LÓGICA DE CLIQUE (GPS/CÂMERA/GALERIA) ---
     // (Esta parte está correta e permanece igual)
     private void onCapturarCoordenadasClick() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+        boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (hasFine || hasCoarse) {
             buscarUltimaLocalizacao();
         } else {
             locationPermissionLauncher.launch(locationPermissions);
@@ -327,18 +333,22 @@ public class DetalheSementeActivity extends AppCompatActivity {
     @SuppressLint("MissingPermission")
     private void buscarUltimaLocalizacao() {
         pbDetalheSemente.setVisibility(View.VISIBLE);
-        fusedLocationClient.getLastLocation().addOnSuccessListener(this, location -> {
-            if (location != null) {
-                latitude = location.getLatitude();
-                longitude = location.getLongitude();
-                tvLatitude.setText(String.format(Locale.US, "Latitude: %.6f", latitude));
-                tvLongitude.setText(String.format(Locale.US, "Longitude: %.6f", longitude));
-                pbDetalheSemente.setVisibility(View.GONE);
-            } else {
-                pbDetalheSemente.setVisibility(View.GONE);
-                Toast.makeText(this, "Não foi possível obter a localização. Tente novamente.", Toast.LENGTH_SHORT).show();
-            }
-        });
+        fusedLocationClient.getLastLocation()
+                .addOnSuccessListener(this, location -> {
+                    pbDetalheSemente.setVisibility(View.GONE);
+                    if (location != null) {
+                        latitude = location.getLatitude();
+                        longitude = location.getLongitude();
+                        tvLatitude.setText(String.format(Locale.US, "Latitude: %.6f", latitude));
+                        tvLongitude.setText(String.format(Locale.US, "Longitude: %.6f", longitude));
+                    } else {
+                        Toast.makeText(this, "Não foi possível obter a localização. Tente novamente.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(this, e -> {
+                    pbDetalheSemente.setVisibility(View.GONE);
+                    Toast.makeText(this, "Erro ao obter localização.", Toast.LENGTH_SHORT).show();
+                });
     }
     private void abrirCamera() {
         File arquivoFoto = null;
@@ -359,8 +369,10 @@ public class DetalheSementeActivity extends AppCompatActivity {
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
         String imageFileName = "JPEG_" + timeStamp + "_";
         File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
-        File image = File.createTempFile(imageFileName, ".jpg", storageDir);
-        return image;
+        if (storageDir == null) {
+            throw new IOException("Diretório de imagens indisponível.");
+        }
+        return File.createTempFile(imageFileName, ".jpg", storageDir);
     }
     private void abrirGaleria() {
         // MUDANÇA: "image/*" deve estar dentro de um array
@@ -557,7 +569,8 @@ public class DetalheSementeActivity extends AppCompatActivity {
     }
 
     public void btnClearSementeOnClick(View view){
-
+        etNomePopular.setText("");
+        etTempoMedio.setText("");
         tvEpocaInicio.setText("");
         tvEpocaInicio.setHint("Data início");
         tvEpocaFim.setText("");
@@ -690,6 +703,11 @@ public class DetalheSementeActivity extends AppCompatActivity {
         if (fotoUri != null) {
             outState.putParcelable("fotoUri", fotoUri);
         }
+        outState.putDouble("latitude", latitude);
+        outState.putDouble("longitude", longitude);
+        if (nomeCientificoEncontradoId != null) {
+            outState.putLong("nomeCientificoEncontradoId", nomeCientificoEncontradoId);
+        }
     }
 
     @Override
@@ -702,9 +720,6 @@ public class DetalheSementeActivity extends AppCompatActivity {
             if (caminhoImagem != null) {
                 try {
                     Uri restoredUri = Uri.parse(caminhoImagem);
-                    // Check if we still have permission (especially for gallery URIs)
-                    // Granting read permission again if needed might be complex here.
-                    // Often, just trying to load it is sufficient if persistable permission worked.
                     ivImagem.setImageURI(restoredUri);
                 } catch (Exception e) {
                     Log.e("DetalheSemente", "Error restoring image URI: " + caminhoImagem, e);
@@ -715,6 +730,15 @@ public class DetalheSementeActivity extends AppCompatActivity {
         // Restore the camera URI if it was saved
         if (savedInstanceState.containsKey("fotoUri")) {
             fotoUri = savedInstanceState.getParcelable("fotoUri");
+        }
+        latitude = savedInstanceState.getDouble("latitude", 0.0);
+        longitude = savedInstanceState.getDouble("longitude", 0.0);
+        if (latitude != 0.0 || longitude != 0.0) {
+            tvLatitude.setText(String.format(Locale.US, "Latitude: %.6f", latitude));
+            tvLongitude.setText(String.format(Locale.US, "Longitude: %.6f", longitude));
+        }
+        if (savedInstanceState.containsKey("nomeCientificoEncontradoId")) {
+            nomeCientificoEncontradoId = savedInstanceState.getLong("nomeCientificoEncontradoId");
         }
     }
     // --- End Lifecycle State Saving ---

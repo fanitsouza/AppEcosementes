@@ -124,15 +124,18 @@ public class DetalheCompradorActivity extends AppCompatActivity {
     private void getComprador(long id){
         try {
             Comprador comprador = compradorDAO.buscarPorId(id);
+            if (comprador == null) {
+                Toast.makeText(this, "Comprador não encontrado.", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
             System.out.println(comprador);
             setCompradorOnEditText(comprador);
         }catch (Exception e){
-            Toast.makeText(this, "Erro ao salvar comprador: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Erro ao carregar comprador: " + e.getMessage(), Toast.LENGTH_LONG).show();
             e.printStackTrace();
             finish();
         }
-
-
     }
 
     private void saveComprador(){

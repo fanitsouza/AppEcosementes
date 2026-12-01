@@ -67,17 +67,17 @@ public class CompradorDAO {
 
     // BUSCAR POR ID
     public Comprador buscarPorId(long id) {
-        Cursor cursor = sqLiteDatabase.query("comprador", null, "id = ?", new String[]{String.valueOf(id)}, null, null, null);
-        if (cursor != null && cursor.moveToFirst()) {
-            Comprador c = new Comprador();
-            c.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
-            c.setCpfCnpj(cursor.getString(cursor.getColumnIndexOrThrow("cpf_cnpj")));
-            c.setEmail(cursor.getString(cursor.getColumnIndexOrThrow("email")));
-            c.setNome(cursor.getString(cursor.getColumnIndexOrThrow("nome")));
-            c.setTelefone(cursor.getString(cursor.getColumnIndexOrThrow("telefone")));
-            cursor.close();
-            return c;
+        try (Cursor cursor = sqLiteDatabase.query("comprador", null, "id = ?", new String[]{String.valueOf(id)}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                Comprador c = new Comprador();
+                c.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
+                c.setCpfCnpj(cursor.getString(cursor.getColumnIndexOrThrow("cpf_cnpj")));
+                c.setEmail(cursor.getString(cursor.getColumnIndexOrThrow("email")));
+                c.setNome(cursor.getString(cursor.getColumnIndexOrThrow("nome")));
+                c.setTelefone(cursor.getString(cursor.getColumnIndexOrThrow("telefone")));
+                return c;
+            }
+            return null;
         }
-        return null;
     }
 }

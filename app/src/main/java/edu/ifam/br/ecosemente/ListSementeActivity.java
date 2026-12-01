@@ -83,9 +83,11 @@ public class ListSementeActivity extends AppCompatActivity {
 
     private void filtrar(String texto) {
         List<Semente> listaFiltrada = new ArrayList<>();
+        String termo = texto == null ? "" : texto.toLowerCase(Locale.getDefault());
         for (Semente semente : listaCompletaSementes) {
+            String nome = semente.getNome();
             // Filtra pelo nome popular
-            if (semente.getNome().toLowerCase().contains(texto.toLowerCase())) {
+            if (nome != null && nome.toLowerCase(Locale.getDefault()).contains(termo)) {
                 listaFiltrada.add(semente);
             }
         }

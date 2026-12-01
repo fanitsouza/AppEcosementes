@@ -48,8 +48,6 @@ public class ListCompradorActivity extends AppCompatActivity {
             return insets;
         });
 
-        setContentView(R.layout.activity_list_comprador);
-
         recyclerView = findViewById(R.id.recyclerViewComprador);
         pbCompradorList = findViewById(R.id.pbCompradorList);
         pbCompradorList.setVisibility(View.INVISIBLE);

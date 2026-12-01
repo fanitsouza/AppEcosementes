@@ -89,6 +89,9 @@ public class LoginActivity extends AppCompatActivity {
         authAPI.entrar(new LoginDTO(email, senha)).enqueue(new Callback<SessaoDTO>() {
             @Override
             public void onResponse(Call<SessaoDTO> call, Response<SessaoDTO> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 carregando(false);
                 if (response.isSuccessful() && response.body() != null) {
                     SessaoApp.salvar(LoginActivity.this, response.body());
@@ -105,6 +108,9 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<SessaoDTO> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 carregando(false);
                 mostrarErro(getString(R.string.error_server));
             }

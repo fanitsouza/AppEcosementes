@@ -64,18 +64,18 @@ public class ItemVendaDAO {
     }
 
     public ItemVenda buscarPorId(long id) {
-        Cursor cursor = sqLiteDatabase.query("item_venda", null, "id = ?", new String[]{String.valueOf(id)}, null, null, null);
-        if (cursor.moveToFirst()) {
-            ItemVenda i = new ItemVenda();
-            i.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
-            i.setPrecoItem(cursor.getFloat(cursor.getColumnIndexOrThrow("preco_item")));
-            i.setQuantidade(cursor.getInt(cursor.getColumnIndexOrThrow("quantidade")));
-            i.setSemente(sementeDAO.getSemente(cursor.getLong(cursor.getColumnIndexOrThrow("semente_id"))));
-            i.setVendaId(cursor.getInt(cursor.getColumnIndexOrThrow("venda_id")));
-            cursor.close();
-            return i;
+        try (Cursor cursor = sqLiteDatabase.query("item_venda", null, "id = ?", new String[]{String.valueOf(id)}, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                ItemVenda i = new ItemVenda();
+                i.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
+                i.setPrecoItem(cursor.getFloat(cursor.getColumnIndexOrThrow("preco_item")));
+                i.setQuantidade(cursor.getInt(cursor.getColumnIndexOrThrow("quantidade")));
+                i.setSemente(sementeDAO.getSemente(cursor.getLong(cursor.getColumnIndexOrThrow("semente_id"))));
+                i.setVendaId(cursor.getInt(cursor.getColumnIndexOrThrow("venda_id")));
+                return i;
+            }
+            return null;
         }
-        return null;
     }
 
     public List<ItemVenda> buscarItensPorVendaId(long vendaId) {
