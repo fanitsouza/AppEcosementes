@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="8dp"
-            android:text="Nome popular: Maçaranduba"
+            tools:text="Maçaranduba"
             android:textColor="@color/green"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -51,13 +51,28 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="8dp"
             android:layout_marginTop="4dp"
-            android:text="Tipo: Natural"
+            tools:text="Cultivo natural · porte grande"
             android:textColor="@color/green"
             android:textSize="14sp"
-            app:layout_constraintBottom_toBottomOf="@+id/ivItemSemente"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/ivItemSemente"
             app:layout_constraintTop_toBottomOf="@+id/tvItemNomePopular" />
+
+        <TextView
+            android:id="@+id/tvItemSync"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:textColor="@color/bege"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/ivItemSemente"
+            app:layout_constraintTop_toBottomOf="@+id/tvItemTipoCultivo"
+            tools:text="Aguardando sincronização" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

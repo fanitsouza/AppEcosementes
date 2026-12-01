@@ -32,6 +32,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
@@ -53,6 +54,7 @@ import edu.ifam.br.ecosemente.entity.Semente;
 
 import edu.ifam.br.ecosemente.repository.NomeCientificoDAO;
 import edu.ifam.br.ecosemente.repository.SementeDAO;
+import edu.ifam.br.ecosemente.sync.SincronizadorMatrizes;
 
 public class DetalheSementeActivity extends AppCompatActivity {
 
@@ -168,7 +170,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
 
             btnDelete.setVisibility(View.VISIBLE); // <-- ADICIONADO DE VOLTA (Mostra)
             btnConfirmar.setOnClickListener(v -> updateSemente(id));
-            btnDelete.setOnClickListener(v -> deleteSemente(id)); // <-- ADICIONADO DE VOLTA
+            btnDelete.setOnClickListener(v -> confirmarExclusao(id));
 
             btnLimpar.setVisibility(View.GONE);
 
@@ -213,14 +215,14 @@ public class DetalheSementeActivity extends AppCompatActivity {
                     || Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION))) {
                 buscarUltimaLocalizacao();
             } else {
-                Toast.makeText(this, "Permissão de GPS negada.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.permission_gps_denied, Toast.LENGTH_SHORT).show();
             }
         });
         cameraPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
             if (Boolean.TRUE.equals(result.get(Manifest.permission.CAMERA))) {
                 abrirCamera();
             } else {
-                Toast.makeText(this, "Permissão de Câmera negada.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.permission_camera_denied, Toast.LENGTH_SHORT).show();
             }
         });
         galleryPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -234,7 +236,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
             if (granted) {
                 abrirGaleria();
             } else {
-                Toast.makeText(this, "Permissão de Galeria negada.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.permission_gallery_denied, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -279,13 +281,13 @@ public class DetalheSementeActivity extends AppCompatActivity {
                         Log.w("DetalheSemente", "Loaded gallery image without guaranteed persistent permission for: " + this.caminhoImagem);
                     } catch (Exception innerE) {
                         Log.e("DetalheSemente", "Failed even loading gallery image directly for URI: " + uri, innerE);
-                        Toast.makeText(this, "Não foi possível carregar a imagem selecionada.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.image_load_error, Toast.LENGTH_SHORT).show();
                         this.caminhoImagem = null; // Clear if loading failed
                         ivImagem.setImageResource(android.R.drawable.ic_menu_gallery); // Reset to default
                     }
                 } catch (Exception e) {
                     Log.e("DetalheSemente", "Error processing gallery URI: " + uri, e);
-                    Toast.makeText(this, "Erro ao processar a imagem.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.image_process_error, Toast.LENGTH_SHORT).show();
                     this.caminhoImagem = null; // Clear on general error
                     ivImagem.setImageResource(android.R.drawable.ic_menu_gallery); // Reset to default
                 }
@@ -342,12 +344,12 @@ public class DetalheSementeActivity extends AppCompatActivity {
                         tvLatitude.setText(String.format(Locale.US, "Latitude: %.6f", latitude));
                         tvLongitude.setText(String.format(Locale.US, "Longitude: %.6f", longitude));
                     } else {
-                        Toast.makeText(this, "Não foi possível obter a localização. Tente novamente.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.location_unavailable, Toast.LENGTH_SHORT).show();
                     }
                 })
                 .addOnFailureListener(this, e -> {
                     pbDetalheSemente.setVisibility(View.GONE);
-                    Toast.makeText(this, "Erro ao obter localização.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.location_error, Toast.LENGTH_SHORT).show();
                 });
     }
     private void abrirCamera() {
@@ -355,7 +357,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
         try {
             arquivoFoto = criarArquivoFoto();
         } catch (IOException ex) {
-            Toast.makeText(this, "Erro ao criar arquivo de foto", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.photo_file_error, Toast.LENGTH_SHORT).show();
             return;
         }
         if (arquivoFoto != null) {
@@ -418,7 +420,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
 
                 String nomePopularDigitado = s.toString().trim();
                 if (nomePopularDigitado.isEmpty()) {
-                    tvNomeCientificoResultado.setText("Não informado");
+                    tvNomeCientificoResultado.setText(R.string.not_informed);
                     nomeCientificoEncontradoId = null;
                     return;
                 }
@@ -435,7 +437,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
                 } else {
                     // Não encontrou
                     System.out.println("Resultado do nome cientifico: NULL para a busca por '" + nomePopularDigitado + "'");
-                    tvNomeCientificoResultado.setText("Nome científico não encontrado");
+                    tvNomeCientificoResultado.setText(R.string.scientific_name_not_found);
                     nomeCientificoEncontradoId = null;
                 }
             }
@@ -507,12 +509,12 @@ public class DetalheSementeActivity extends AppCompatActivity {
                 this.nomeCientificoEncontradoId = nc.getId();
             } else {
                 // ID existe na semente, mas não no banco (ex: foi deletado)
-                tvNomeCientificoResultado.setText("Não encontrado (ID: " + semente.getNomeCientificoId() + ")");
+                tvNomeCientificoResultado.setText(R.string.scientific_name_removed);
                 this.nomeCientificoEncontradoId = null; // Zera para não salvar lixo
             }
         } else {
             // Semente não tem nome científico associado
-            tvNomeCientificoResultado.setText("Não informado");
+            tvNomeCientificoResultado.setText(R.string.not_informed);
             this.nomeCientificoEncontradoId = null;
         }
 
@@ -572,13 +574,13 @@ public class DetalheSementeActivity extends AppCompatActivity {
         etNomePopular.setText("");
         etTempoMedio.setText("");
         tvEpocaInicio.setText("");
-        tvEpocaInicio.setHint("Data início");
+        tvEpocaInicio.setHint(R.string.seed_start_hint);
         tvEpocaFim.setText("");
-        tvEpocaFim.setHint("Data fim");
-        tvLatitude.setText("Latitude: (Aguardando...)");
-        tvLongitude.setText("Longitude: (Aguardando...)");
+        tvEpocaFim.setHint(R.string.seed_end_hint);
+        tvLatitude.setText(R.string.latitude_waiting);
+        tvLongitude.setText(R.string.longitude_waiting);
         ivImagem.setImageResource(android.R.drawable.ic_menu_gallery);
-        tvNomeCientificoResultado.setText("Não informado");
+        tvNomeCientificoResultado.setText(R.string.not_informed);
         this.nomeCientificoEncontradoId = null;
 
         rgTipoCultivo.clearCheck();
@@ -595,7 +597,7 @@ public class DetalheSementeActivity extends AppCompatActivity {
         if (semente != null) {
             setSementeOnEditText(semente);
         } else {
-            Toast.makeText(this, "Semente não encontrada.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_not_found, Toast.LENGTH_SHORT).show();
             finish();
         }
 
@@ -608,34 +610,34 @@ public class DetalheSementeActivity extends AppCompatActivity {
     // (Este método está correto, pois já removemos os campos)
     private boolean validarCampos(Semente semente) {
         if (semente.getNome() == null || semente.getNome().trim().isEmpty()) {
-            Toast.makeText(this, "Nome popular é obrigatório.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_error_name, Toast.LENGTH_SHORT).show();
             etNomePopular.requestFocus();
             return false;
         }
 
         if (semente.getTempoMedioColheita() == null || semente.getTempoMedioColheita() <= 0) {
-            Toast.makeText(this, "Tempo médio (maior que 0) é obrigatório.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_error_harvest, Toast.LENGTH_SHORT).show();
             etTempoMedio.requestFocus();
             return false;
         }
 
         if (semente.getEpocaInicio() == null || semente.getEpocaInicio().trim().isEmpty() || semente.getEpocaInicio().equals("Data início")) {
-            Toast.makeText(this, "Época de início é obrigatória.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_error_start, Toast.LENGTH_SHORT).show();
             return false;
         }
 
         if (semente.getEpocaFim() == null || semente.getEpocaFim().trim().isEmpty() || semente.getEpocaFim().equals("Data fim")) {
-            Toast.makeText(this, "Época de fim é obrigatória.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_error_end, Toast.LENGTH_SHORT).show();
             return false;
         }
 
         if (semente.getTipoCultivo() == null || semente.getTipoCultivo().trim().isEmpty()) {
-            Toast.makeText(this, "Tipo de cultivo (Natural/Plantada) é obrigatório.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_error_cultivation, Toast.LENGTH_SHORT).show();
             return false;
         }
 
         if (semente.getTamanhoPorte() == null || semente.getTamanhoPorte().trim().isEmpty()) {
-            Toast.makeText(this, "Tamanho do porte é obrigatório.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_error_size, Toast.LENGTH_SHORT).show();
             return false;
         }
 
@@ -652,10 +654,11 @@ public class DetalheSementeActivity extends AppCompatActivity {
 
         try {
             sementeDAO.insert(semente);
-            Toast.makeText(this, "Semente salva com sucesso!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_saved, Toast.LENGTH_LONG).show();
+            enviarSeHouverInternet();
             finish();
         } catch (Exception e) {
-            Toast.makeText(this, "Erro ao salvar semente: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.seed_error_save, e.getMessage()), Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
     }
@@ -670,22 +673,41 @@ public class DetalheSementeActivity extends AppCompatActivity {
 
         try {
             sementeDAO.update(id, semente);
-            Toast.makeText(this, "Semente atualizada com sucesso!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_updated, Toast.LENGTH_LONG).show();
+            enviarSeHouverInternet();
             finish();
         } catch (Exception e) {
-            Toast.makeText(this, "Erro ao atualizar semente: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.seed_error_update, e.getMessage()), Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
     }
 
-    // --- MÉTODO ADICIONADO DE VOLTA ---
+    private void enviarSeHouverInternet() {
+        if (SincronizadorMatrizes.temInternet(this)) {
+            SincronizadorMatrizes.sincronizar(this, null);
+        }
+    }
+
+    private void confirmarExclusao(Long id) {
+        Semente atual = sementeDAO.getSemente(id);
+        int mensagem = atual != null && atual.getSincronizadoEm() != null
+                ? R.string.seed_delete_confirm_synced
+                : R.string.seed_delete_confirm;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.seed_delete_title)
+                .setMessage(mensagem)
+                .setNegativeButton(R.string.btn_cancel, null)
+                .setPositiveButton(R.string.btn_delete, (d, w) -> deleteSemente(id))
+                .show();
+    }
+
     private void deleteSemente(Long id) {
         try {
             sementeDAO.delete(id);
-            Toast.makeText(this, "Semente excluída com sucesso!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.seed_deleted, Toast.LENGTH_SHORT).show();
             finish();
         } catch (Exception e) {
-            Toast.makeText(this, "Erro ao excluir semente: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.seed_error_delete, e.getMessage()), Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
     }

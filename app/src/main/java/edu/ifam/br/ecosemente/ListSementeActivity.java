@@ -33,7 +33,8 @@ public class ListSementeActivity extends AppCompatActivity {
     private Context context;
     private SementeDAO sementeDAO;
 
-    private EditText etBuscaSemente; // ADICIONADO
+    private EditText etBuscaSemente;
+    private android.widget.TextView tvListaVazia;
     private List<Semente> listaCompletaSementes = new ArrayList<>(); // ADICIONADO
 
     @Override
@@ -51,7 +52,8 @@ public class ListSementeActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.recyclerViewSemente);
         pbListSemente = findViewById(R.id.pbListSemente);
-        etBuscaSemente = findViewById(R.id.etBuscaSemente); // ADICIONADO
+        etBuscaSemente = findViewById(R.id.etBuscaSemente);
+        tvListaVazia = findViewById(R.id.tvListaVazia);
         pbListSemente.setVisibility(View.INVISIBLE);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -92,6 +94,12 @@ public class ListSementeActivity extends AppCompatActivity {
             }
         }
         sementeAdapter.filtrarLista(listaFiltrada);
+        mostrarVazio(listaFiltrada.isEmpty(), termo.isEmpty());
+    }
+
+    private void mostrarVazio(boolean vazio, boolean semBusca) {
+        tvListaVazia.setText(semBusca ? R.string.empty_seed_list : R.string.empty_seed_search);
+        tvListaVazia.setVisibility(vazio ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -125,6 +133,7 @@ public class ListSementeActivity extends AppCompatActivity {
 
         // Atualiza o adapter com a lista completa
         sementeAdapter.filtrarLista(listaCompletaSementes);
+        mostrarVazio(listaCompletaSementes.isEmpty(), true);
 
         pbListSemente.setVisibility(View.INVISIBLE);
     }

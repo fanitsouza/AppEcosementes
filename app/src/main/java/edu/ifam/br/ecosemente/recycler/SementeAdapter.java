@@ -11,9 +11,11 @@ import android.widget.ImageView; // IMPORTAÇÃO ADICIONADA
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+import java.util.Locale;
 
 import edu.ifam.br.ecosemente.DetalheSementeActivity;
 import edu.ifam.br.ecosemente.R;
@@ -40,8 +42,18 @@ public class SementeAdapter extends RecyclerView.Adapter<SementeAdapter.SementeV
     public void onBindViewHolder(@NonNull SementeAdapter.SementeViewHolder holder, int position) {
         Semente semente = sementes.get(position);
 
-        holder.tvNomePopular.setText("Nome popular: " + semente.getNome());
-        holder.tvTipoCultivo.setText("Tipo: " + semente.getTipoCultivo());
+        holder.tvNomePopular.setText(semente.getNome());
+        holder.tvTipoCultivo.setText(descricao(semente));
+        if (semente.isSincronizada()) {
+            holder.tvSync.setText(R.string.seed_synced);
+            holder.tvSync.setTextColor(ContextCompat.getColor(context, R.color.green));
+        } else if (semente.getErroSincronizacao() != null) {
+            holder.tvSync.setText(context.getString(R.string.seed_sync_error, semente.getErroSincronizacao()));
+            holder.tvSync.setTextColor(ContextCompat.getColor(context, R.color.bege));
+        } else {
+            holder.tvSync.setText(R.string.seed_pending);
+            holder.tvSync.setTextColor(ContextCompat.getColor(context, R.color.bege));
+        }
 
         try {
             if (semente.getCaminhoImagem() != null && !semente.getCaminhoImagem().isEmpty()) {
@@ -70,6 +82,20 @@ public class SementeAdapter extends RecyclerView.Adapter<SementeAdapter.SementeV
         });
     }
 
+    private String descricao(Semente semente) {
+        StringBuilder sb = new StringBuilder();
+        if (semente.getTipoCultivo() != null && !semente.getTipoCultivo().isEmpty()) {
+            sb.append(context.getString(R.string.seed_cultivation, semente.getTipoCultivo().toLowerCase(Locale.ROOT)));
+        }
+        if (semente.getTamanhoPorte() != null && !semente.getTamanhoPorte().isEmpty()) {
+            if (sb.length() > 0) {
+                sb.append(" · ");
+            }
+            sb.append(context.getString(R.string.seed_size, semente.getTamanhoPorte().toLowerCase(Locale.ROOT)));
+        }
+        return sb.toString();
+    }
+
     @Override
     public int getItemCount() {
         return sementes.size();
@@ -82,6 +108,7 @@ public class SementeAdapter extends RecyclerView.Adapter<SementeAdapter.SementeV
         ImageView ivSemente;
         TextView tvNomePopular;
         TextView tvTipoCultivo;
+        TextView tvSync;
 
         public SementeViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -89,6 +116,7 @@ public class SementeAdapter extends RecyclerView.Adapter<SementeAdapter.SementeV
             ivSemente = itemView.findViewById(R.id.ivItemSemente);
             tvNomePopular = itemView.findViewById(R.id.tvItemNomePopular);
             tvTipoCultivo = itemView.findViewById(R.id.tvItemTipoCultivo);
+            tvSync = itemView.findViewById(R.id.tvItemSync);
         }
     }
 

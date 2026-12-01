@@ -93,7 +93,12 @@ public class NomeCientificoActivity extends AppCompatActivity {
         btnLimpar.setOnClickListener(v -> limparCampos());
 
         // --- Ação Deletar ---
-        btnDeletar.setOnClickListener(v -> deletar());
+        btnDeletar.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.scientific_delete_title)
+                .setMessage(R.string.scientific_delete_confirm)
+                .setNegativeButton(R.string.btn_cancel, null)
+                .setPositiveButton(R.string.btn_delete, (d, w) -> deletar())
+                .show());
 
         // --- Ação de clique no Item da Lista (para Update/Delete) ---
         lvNomes.setOnItemClickListener((parent, view, position, id) -> {
@@ -105,7 +110,7 @@ public class NomeCientificoActivity extends AppCompatActivity {
             etNomePopular.setText(nomeCientificoSelecionado.getNomePopular());
 
             // Ajusta os botões
-            btnSalvar.setText("Atualizar");
+            btnSalvar.setText(R.string.btn_update);
             btnDeletar.setEnabled(true);
         });
     }
@@ -122,7 +127,7 @@ public class NomeCientificoActivity extends AppCompatActivity {
         String nome = etNome.getText().toString().trim();
         String nomePopular = etNomePopular.getText().toString().trim();
         if (nome.isEmpty()) {
-            Toast.makeText(this, "Por favor, digite um nome.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.scientific_error_empty, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -132,11 +137,11 @@ public class NomeCientificoActivity extends AppCompatActivity {
             // --- Lógica de INSERIR (Create) ---
             long resultado = dao.inserir(nome,nomePopular);
             if (resultado > 0) {
-                Toast.makeText(this, "Salvo com sucesso!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.scientific_saved, Toast.LENGTH_SHORT).show();
             } else if (resultado == -1) {
-                Toast.makeText(this, "Erro: Este nome já existe.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.scientific_error_duplicate, Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Erro ao salvar.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.scientific_error_save, Toast.LENGTH_SHORT).show();
             }
 
         } else {
@@ -145,9 +150,9 @@ public class NomeCientificoActivity extends AppCompatActivity {
             nomeCientificoSelecionado.setNomePopular(nomePopular);
             int rowsAfetadas = dao.atualizar(nomeCientificoSelecionado);
             if (rowsAfetadas > 0) {
-                Toast.makeText(this, "Atualizado com sucesso!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.scientific_updated, Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Erro ao atualizar.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.scientific_error_update, Toast.LENGTH_SHORT).show();
             }
         }
 
@@ -166,13 +171,13 @@ public class NomeCientificoActivity extends AppCompatActivity {
             // --- Lógica de DELETAR (Delete) ---
             int rowsAfetadas = dao.deletar(nomeCientificoSelecionado);
             if (rowsAfetadas > 0) {
-                Toast.makeText(this, "Deletado com sucesso!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.scientific_deleted, Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Erro ao deletar.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.scientific_error_delete, Toast.LENGTH_SHORT).show();
             }
         } catch (SQLiteConstraintException e) {
             // Captura a exceção se a FOREIGN KEY impedir a exclusão
-            Toast.makeText(this, "Erro: Nome está em uso por uma semente.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.scientific_error_in_use, Toast.LENGTH_LONG).show();
         }
 
         pb.setVisibility(View.GONE);
@@ -187,7 +192,7 @@ public class NomeCientificoActivity extends AppCompatActivity {
         nomeCientificoSelecionado = null;
         etNome.setText("");
         etNomePopular.setText("");
-        btnSalvar.setText("Salvar");
+        btnSalvar.setText(R.string.btn_save);
         btnDeletar.setEnabled(false); // Desabilita o "Deletar"
         etNome.requestFocus();
     }

@@ -11,7 +11,7 @@
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:background="@drawable/header"
-    android:text="Nomes Científicos"
+    android:text="@string/Scientific_names"
     android:textAlignment="center"
     android:textColor="@color/white"
     android:textSize="34sp"
@@ -25,7 +25,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:background="@drawable/edit_text_shape"
-        android:hint="Nome científico"
+        android:hint="@string/scientific_name"
         android:inputType="text"
         android:padding="12dp"
         android:textColor="@color/green"
@@ -41,7 +41,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
         android:background="@drawable/edit_text_shape"
-        android:hint="Nome popular (Opcional)"
+        android:hint="@string/popular_name_optional"
         android:inputType="text"
         android:padding="12dp"
         android:textColor="@color/green"
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
             android:background="@drawable/background_button"
-            android:text="Limpar"
+            android:text="@string/btn_clean"
             android:textColor="@color/green" />
 
         <androidx.appcompat.widget.AppCompatButton
@@ -76,7 +76,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
             android:background="@drawable/background_button"
-            android:text="Deletar"
+            android:text="@string/btn_delete"
             android:textColor="@color/green" />
 
         <androidx.appcompat.widget.AppCompatButton
@@ -85,7 +85,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
             android:background="@drawable/background_button"
-            android:text="Salvar"
+            android:text="@string/btn_save"
             android:textColor="@color/green" />
     </LinearLayout>
 

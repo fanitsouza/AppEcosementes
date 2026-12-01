@@ -1,5 +1,6 @@
 package edu.ifam.br.ecosemente;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -20,6 +21,7 @@ import edu.ifam.br.ecosemente.dto.LoginDTO;
 import edu.ifam.br.ecosemente.dto.SessaoDTO;
 import edu.ifam.br.ecosemente.interfaces.AuthAPI;
 import edu.ifam.br.ecosemente.service.SementeiraService;
+import edu.ifam.br.ecosemente.sync.SincronizadorMatrizes;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -27,6 +29,7 @@ import retrofit2.Response;
 public class LoginActivity extends AppCompatActivity {
 
     public static final String EXTRA_AVISO = "aviso";
+    public static final String EXTRA_ENTRAR_DE_NOVO = "entrarDeNovo";
 
     private EditText etEmail;
     private EditText etSenha;
@@ -34,12 +37,18 @@ public class LoginActivity extends AppCompatActivity {
     private ProgressBar pbLogin;
     private TextView tvErro;
     private AuthAPI authAPI;
+    private boolean entrarDeNovo;
+
+    public static Intent paraEntrarDeNovo(Context context) {
+        return new Intent(context, LoginActivity.class).putExtra(EXTRA_ENTRAR_DE_NOVO, true);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (SessaoApp.estaLogado(this)) {
+        entrarDeNovo = getIntent().getBooleanExtra(EXTRA_ENTRAR_DE_NOVO, false) && SessaoApp.estaLogado(this);
+        if (SessaoApp.estaLogado(this) && !entrarDeNovo) {
             abrirInicio();
             return;
         }
@@ -60,6 +69,18 @@ public class LoginActivity extends AppCompatActivity {
 
         authAPI = SementeiraService.createService(this, AuthAPI.class);
 
+        if (entrarDeNovo) {
+            ((TextView) findViewById(R.id.tvLoginTitulo)).setText(R.string.login_again_title);
+            ((TextView) findViewById(R.id.tvLoginSubtitulo)).setText(R.string.login_again_subtitle);
+            etEmail.setText(SessaoApp.email(this));
+            etEmail.setEnabled(false);
+            etSenha.requestFocus();
+            findViewById(R.id.tvIrParaCadastro).setVisibility(View.GONE);
+        } else {
+            findViewById(R.id.tvIrParaCadastro).setOnClickListener(v ->
+                    startActivity(new Intent(this, CadastroActivity.class)));
+        }
+
         String aviso = getIntent().getStringExtra(EXTRA_AVISO);
         if (aviso != null) {
             mostrarErro(aviso);
@@ -73,8 +94,6 @@ public class LoginActivity extends AppCompatActivity {
             }
             return false;
         });
-        findViewById(R.id.tvIrParaCadastro).setOnClickListener(v ->
-                startActivity(new Intent(this, CadastroActivity.class)));
     }
 
     private void entrar() {
@@ -82,6 +101,10 @@ public class LoginActivity extends AppCompatActivity {
         String senha = etSenha.getText().toString();
         if (email.isEmpty() || senha.isEmpty()) {
             mostrarErro(getString(R.string.error_fill_login));
+            return;
+        }
+        if (!SincronizadorMatrizes.temInternet(this)) {
+            mostrarErro(getString(R.string.error_login_offline));
             return;
         }
 
@@ -95,7 +118,13 @@ public class LoginActivity extends AppCompatActivity {
                 carregando(false);
                 if (response.isSuccessful() && response.body() != null) {
                     SessaoApp.salvar(LoginActivity.this, response.body());
-                    abrirInicio();
+                    SincronizadorMatrizes.sincronizar(LoginActivity.this, null);
+                    if (entrarDeNovo) {
+                        setResult(RESULT_OK);
+                        finish();
+                    } else {
+                        abrirInicio();
+                    }
                     return;
                 }
                 etSenha.setText("");

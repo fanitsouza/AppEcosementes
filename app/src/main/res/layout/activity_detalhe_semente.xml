@@ -11,7 +11,7 @@
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:background="@drawable/header"
-    android:text="Cadastro"
+    android:text="@string/seed_form_title"
     android:textAlignment="center"
     android:textColor="@color/white"
     android:textSize="34sp"
@@ -40,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:background="@drawable/edit_text_shape"
-                android:hint="Nome popular"
+                android:hint="@string/popular_name"
                 android:inputType="text"
                 android:padding="12dp"
                 android:textColor="@color/black"
@@ -49,7 +49,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Nome científico"
+                android:text="@string/scientific_name"
                 android:textColor="@color/green"
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="4dp"/>
@@ -61,14 +61,14 @@
                 android:layout_marginBottom="16dp"
                 android:background="@drawable/edit_text_shape"
                 android:padding="12dp"
-                android:text="Não informado"
+                android:text="@string/not_informed"
                 android:textColor="@color/black"
                 android:textSize="18sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Época frutífera"
+                android:text="@string/fruiting_season"
                 android:textColor="@color/green"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -88,7 +88,7 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/edit_text_shape"
-                    android:hint="Data início"
+                    android:hint="@string/seed_start_hint"
                     android:padding="12dp"
                     android:textColor="@color/black"
                     android:textColorHint="@color/green"
@@ -103,7 +103,7 @@
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/edit_text_shape"
-                    android:hint="Data fim"
+                    android:hint="@string/seed_end_hint"
                     android:padding="12dp"
                     android:textColor="@color/black"
                     android:textColorHint="@color/green"
@@ -124,14 +124,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="16dp"
-                    android:text="Natural"
+                    android:text="@string/cultivation_natural"
                     android:textColor="@color/green" />
 
                 <RadioButton
                     android:id="@+id/rbCadastroPlantada"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Plantada"
+                    android:text="@string/cultivation_planted"
                     android:textColor="@color/green" />
             </RadioGroup>
             <EditText
@@ -140,7 +140,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:background="@drawable/edit_text_shape"
-                android:hint="Tempo médio colheita"
+                android:hint="@string/average_time"
                 android:inputType="number" android:padding="12dp"
                 android:textColor="@color/black"
                 android:textColorHint="@color/green" />
@@ -148,7 +148,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Tamanho"
+                android:text="@string/tree_size"
                 android:textColor="@color/green"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -164,21 +164,21 @@
                     android:id="@+id/rbCadastroTamanhoPequeno"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pequeno porte"
+                    android:text="@string/size_small"
                     android:textColor="@color/green" />
 
                 <RadioButton
                     android:id="@+id/rbCadastroTamanhoMedio"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Médio porte"
+                    android:text="@string/size_medium"
                     android:textColor="@color/green" />
 
                 <RadioButton
                     android:id="@+id/rbCadastroTamanhoGrande"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Grande porte"
+                    android:text="@string/size_large"
                     android:textColor="@color/green" />
             </RadioGroup>
 
@@ -186,7 +186,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Coordenadas geográficas"
+                android:text="@string/coordinates"
                 android:textColor="@color/green"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -203,14 +203,14 @@
                     android:id="@+id/tvDetalheSementeLatitude"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Latitude: (Aguardando...)"
+                    android:text="@string/latitude_waiting"
                     android:textColor="@color/black"
                     android:textSize="16sp"/>
                 <TextView
                     android:id="@+id/tvDetalheSementeLongitude"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Longitude: (Aguardando...)"
+                    android:text="@string/longitude_waiting"
                     android:textColor="@color/black"
                     android:textSize="16sp"/>
             </LinearLayout>
@@ -218,7 +218,7 @@
                 android:id="@+id/btnCapturarCoordenadas"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Capturar Coordenadas"
+                android:text="@string/capture_coordinates"
                 android:background="@drawable/background_button"
                 android:textColor="@color/green"
                 android:layout_marginStart="32dp"
@@ -228,7 +228,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Adicionar imagem"
+                android:text="@string/add_image"
                 android:textColor="@color/green"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -242,7 +242,7 @@
                 android:background="@drawable/edit_text_shape"
                 android:padding="8dp"
                 android:layout_marginBottom="8dp"
-                android:contentDescription="Imagem da semente" />
+                android:contentDescription="@string/seed_image" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -253,7 +253,7 @@
                     android:id="@+id/btnTirarFoto"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tirar foto"
+                    android:text="@string/take_photo"
                     android:background="@drawable/background_button"
                     android:textColor="@color/green"
                     android:layout_margin="8dp"/>
@@ -261,7 +261,7 @@
                     android:id="@+id/btnGaleria"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Galeria"
+                    android:text="@string/gallery"
                     android:background="@drawable/background_button"
                     android:textColor="@color/green"
                     android:layout_margin="8dp"/>
@@ -280,7 +280,7 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:background="@drawable/background_button"
-                    android:text="Limpar"
+                    android:text="@string/btn_clean"
                     android:textColor="@color/green" />
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnDelete"
@@ -288,7 +288,7 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:background="@drawable/background_button"
-                    android:text="Deletar"
+                    android:text="@string/btn_delete"
                     android:textColor="@color/green" />
 
                 <androidx.appcompat.widget.AppCompatButton
@@ -297,7 +297,7 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:background="@drawable/background_button"
-                    android:text="Confirmar"
+                    android:text="@string/btn_save"
                     android:textColor="@color/green" />
             </LinearLayout>
 

@@ -4,20 +4,29 @@ import android.annotation.SuppressLint;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
+import edu.ifam.br.ecosemente.auth.SessaoApp;
 import edu.ifam.br.ecosemente.entity.Semente;
 
 public class SementeDAO {
 
-    private BDEcoSemente helper;
+    private static final String PENDENTE =
+            "(sincronizado_em IS NULL OR atualizado_em IS NULL OR sincronizado_em < atualizado_em)"
+                    + " AND (conta_email IS NULL OR conta_email = ?)";
+
+    private final Context context;
+    private final BDEcoSemente helper;
     private SQLiteDatabase sqLiteDatabase;
 
     public SementeDAO(Context context){
-        helper = new BDEcoSemente(context);
+        this.context = context.getApplicationContext();
+        helper = new BDEcoSemente(this.context);
     }
 
     public void open() {
@@ -34,88 +43,69 @@ public class SementeDAO {
         helper.close();
     }
 
-    /**
-     * Converte a linha atual do Cursor em um objeto Semente.
-     */
     @SuppressLint("Range")
-    private Semente cursorToSemente(Cursor cSementes) {
+    private Semente cursorToSemente(Cursor c) {
         Semente semente = new Semente();
 
-        semente.setId(cSementes.getLong(cSementes.getColumnIndex("id")));
-        semente.setNome(cSementes.getString(cSementes.getColumnIndex("nome")));
-        semente.setTempoMedioColheita(cSementes.getInt(cSementes.getColumnIndex("tempo_medio_colheita")));
+        semente.setId(c.getLong(c.getColumnIndex("id")));
+        semente.setNome(c.getString(c.getColumnIndex("nome")));
+        semente.setTempoMedioColheita(c.getInt(c.getColumnIndex("tempo_medio_colheita")));
 
-        // --- MUDANÇA: Checa se o valor é NULL no banco ---
-        if (cSementes.isNull(cSementes.getColumnIndex("nome_cientifico_id"))) {
+        if (c.isNull(c.getColumnIndex("nome_cientifico_id"))) {
             semente.setNomeCientificoId(null);
         } else {
-            semente.setNomeCientificoId(cSementes.getLong(cSementes.getColumnIndex("nome_cientifico_id")));
+            semente.setNomeCientificoId(c.getLong(c.getColumnIndex("nome_cientifico_id")));
         }
-        // --- Fim da Mudança ---
 
-        semente.setEpocaInicio(cSementes.getString(cSementes.getColumnIndex("epoca_inicio")));
-        semente.setEpocaFim(cSementes.getString(cSementes.getColumnIndex("epoca_fim")));
-        semente.setTipoCultivo(cSementes.getString(cSementes.getColumnIndex("tipo_cultivo")));
-        semente.setTamanhoPorte(cSementes.getString(cSementes.getColumnIndex("tamanho_porte")));
-        semente.setLatitude(cSementes.getDouble(cSementes.getColumnIndex("latitude")));
-        semente.setLongitude(cSementes.getDouble(cSementes.getColumnIndex("longitude")));
-        semente.setCaminhoImagem(cSementes.getString(cSementes.getColumnIndex("caminho_imagem")));
+        semente.setEpocaInicio(c.getString(c.getColumnIndex("epoca_inicio")));
+        semente.setEpocaFim(c.getString(c.getColumnIndex("epoca_fim")));
+        semente.setTipoCultivo(c.getString(c.getColumnIndex("tipo_cultivo")));
+        semente.setTamanhoPorte(c.getString(c.getColumnIndex("tamanho_porte")));
+        semente.setLatitude(c.getDouble(c.getColumnIndex("latitude")));
+        semente.setLongitude(c.getDouble(c.getColumnIndex("longitude")));
+        semente.setCaminhoImagem(c.getString(c.getColumnIndex("caminho_imagem")));
+        semente.setUuid(c.getString(c.getColumnIndex("uuid")));
+        semente.setAtualizadoEm(c.getString(c.getColumnIndex("atualizado_em")));
+        semente.setSincronizadoEm(c.getString(c.getColumnIndex("sincronizado_em")));
+        semente.setContaEmail(c.getString(c.getColumnIndex("conta_email")));
+        semente.setErroSincronizacao(c.getString(c.getColumnIndex("erro_sincronizacao")));
 
         return semente;
     }
 
-    /**
-     * Retorna uma lista de todas as sementes.
-     */
-    public List<Semente> getSemente(){
+    private List<Semente> listar(String sql, String[] args) {
         ensureOpen();
         List<Semente> sementes = new ArrayList<>();
-        String sql = "SELECT * FROM semente";
-        Cursor cSementes = sqLiteDatabase.rawQuery(sql, null);
-
-        if(cSementes.moveToFirst()){
-            do {
-                sementes.add(cursorToSemente(cSementes));
-            } while(cSementes.moveToNext());
+        try (Cursor c = sqLiteDatabase.rawQuery(sql, args)) {
+            while (c.moveToNext()) {
+                sementes.add(cursorToSemente(c));
+            }
         }
-        cSementes.close();
         return sementes;
     }
 
-    /**
-     * Retorna uma semente específica pelo seu ID.
-     */
-    public Semente getSemente(Long id){
-        ensureOpen();
-        String sql = " SELECT * FROM semente WHERE id = ? ";
-        String[] selectionArgs = {Long.toString(id)};
-        Cursor cSementes = sqLiteDatabase.rawQuery(sql, selectionArgs);
-        Semente semente = null;
-
-        if(cSementes.moveToFirst()){
-            semente = cursorToSemente(cSementes);
-        }
-        cSementes.close();
-        return semente;
+    public List<Semente> getSemente(){
+        return listar("SELECT * FROM semente ORDER BY nome COLLATE NOCASE", null);
     }
 
-    /**
-     * Coleta todos os dados do objeto Semente para inserir no banco.
-     */
+    public Semente getSemente(Long id){
+        List<Semente> encontradas = listar("SELECT * FROM semente WHERE id = ?", new String[]{Long.toString(id)});
+        return encontradas.isEmpty() ? null : encontradas.get(0);
+    }
+
+    public List<Semente> listarPendentes(String email) {
+        return listar("SELECT * FROM semente WHERE " + PENDENTE + " ORDER BY id", new String[]{email == null ? "" : email});
+    }
+
+    public long contarPendentes(String email) {
+        ensureOpen();
+        return DatabaseUtils.queryNumEntries(sqLiteDatabase, "semente", PENDENTE, new String[]{email == null ? "" : email});
+    }
+
     private ContentValues sementeToContentValues(Semente semente) {
         ContentValues cv = new ContentValues();
-
         cv.put("nome", semente.getNome());
         cv.put("tempo_medio_colheita", semente.getTempoMedioColheita());
-
-        // --- Campos REMOVIDOS ---
-        // cv.put("descricao", semente.getDescricao());
-        // cv.put("especie", semente.getEspecie());
-        // cv.put("quantidade", semente.getQuantidade());
-        // cv.put("cuidado", semente.getCuidado());
-        // cv.put("preco", semente.getPreco());
-
-        // --- Novos Campos (v7) ---
         cv.put("nome_cientifico_id", semente.getNomeCientificoId());
         cv.put("epoca_inicio", semente.getEpocaInicio());
         cv.put("epoca_fim", semente.getEpocaFim());
@@ -124,28 +114,56 @@ public class SementeDAO {
         cv.put("latitude", semente.getLatitude());
         cv.put("longitude", semente.getLongitude());
         cv.put("caminho_imagem", semente.getCaminhoImagem());
-
+        cv.put("atualizado_em", DataHora.agora());
+        cv.putNull("erro_sincronizacao");
         return cv;
     }
 
     public void insert(Semente semente){
         ensureOpen();
         ContentValues cv = sementeToContentValues(semente);
-        sqLiteDatabase.insert("semente", null, cv);
+        cv.put("uuid", semente.getUuid() == null ? UUID.randomUUID().toString() : semente.getUuid());
+        String email = SessaoApp.email(context);
+        if (email != null && !email.isEmpty()) {
+            cv.put("conta_email", email);
+        }
+        sqLiteDatabase.insertOrThrow("semente", null, cv);
     }
 
     public void update(long id, Semente semente){
         ensureOpen();
         ContentValues cv = sementeToContentValues(semente);
-        String whereClause = "id = ?";
-        String[] whereArgs = {Long.toString(id)};
-        sqLiteDatabase.update("semente", cv, whereClause, whereArgs);
+        sqLiteDatabase.update("semente", cv, "id = ?", new String[]{Long.toString(id)});
     }
 
     public void delete(long id){
         ensureOpen();
-        String whereClause = "id = ?";
-        String[] whereArgs = {Long.toString(id)};
-        sqLiteDatabase.delete("semente", whereClause, whereArgs);
+        sqLiteDatabase.delete("semente", "id = ?", new String[]{Long.toString(id)});
+    }
+
+    public void marcarSincronizada(String uuid, String atualizadoEmEnviado, String email) {
+        ensureOpen();
+        ContentValues cv = new ContentValues();
+        cv.put("sincronizado_em", atualizadoEmEnviado);
+        cv.putNull("erro_sincronizacao");
+        sqLiteDatabase.update("semente", cv, "uuid = ? AND atualizado_em = ?", new String[]{uuid, atualizadoEmEnviado});
+        reivindicar(uuid, email);
+    }
+
+    public void registrarErro(String uuid, String mensagem, String email) {
+        ensureOpen();
+        ContentValues cv = new ContentValues();
+        cv.put("erro_sincronizacao", mensagem);
+        sqLiteDatabase.update("semente", cv, "uuid = ?", new String[]{uuid});
+        reivindicar(uuid, email);
+    }
+
+    private void reivindicar(String uuid, String email) {
+        if (email == null || email.isEmpty()) {
+            return;
+        }
+        ContentValues cv = new ContentValues();
+        cv.put("conta_email", email);
+        sqLiteDatabase.update("semente", cv, "uuid = ? AND conta_email IS NULL", new String[]{uuid});
     }
 }

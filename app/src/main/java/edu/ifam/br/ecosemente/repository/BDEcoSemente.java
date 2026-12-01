@@ -1,16 +1,18 @@
 package edu.ifam.br.ecosemente.repository;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-import androidx.annotation.Nullable;
+import java.util.UUID;
 
 public class BDEcoSemente extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "ecosementedb";
 
-    private static final int DATABASE_VERSION = 8;
+    private static final int DATABASE_VERSION = 9;
 
     public BDEcoSemente(Context context){
         super(context, DATABASE_NAME, null,DATABASE_VERSION);
@@ -46,35 +48,30 @@ public class BDEcoSemente extends SQLiteOpenHelper {
                 "CREATE TABLE nome_cientifico (" +
                         "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                         "nome TEXT NOT NULL UNIQUE,"+
-                         "nome_popular TEXT)" // Nome científico
+                        "nome_popular TEXT)"
         );
 
-        // 3. MODIFICAR A TABELA 'semente' PARA CORRESPONDER AO NOVO LAYOUT
         sqLiteDatabase.execSQL(
                 "CREATE TABLE semente (" +
                         "id INTEGER PRIMARY KEY AUTOINCREMENT," +
-                        "nome TEXT," + // Nome Popular
-                        "nome_cientifico_id INTEGER," + // Chave Estrangeira
-
-//                        // --- CAMPOS DO LAYOUT ANTIGO (detalhe_semente) ---
-//                        "cuidado TEXT," +
-//                        "descricao TEXT," +
-//                        "especie TEXT," +
-//                        "preco REAL," +
-//                        "quantidade INTEGER," +
-
-                        // --- CAMPOS DO NOVO LAYOUT (cadastro_semente) ---
-                        "epoca_inicio TEXT," + // Em vez de 'epoca_plantio'
+                        "nome TEXT," +
+                        "nome_cientifico_id INTEGER," +
+                        "epoca_inicio TEXT," +
                         "epoca_fim TEXT," +
-                        "tipo_cultivo TEXT," + // "Natural" ou "Plantada"
-                        "tempo_medio_colheita INTEGER," + // Já existia, mas está no novo layout
-                        "tamanho_porte TEXT," + // "Pequeno", "Médio", "Grande"
+                        "tipo_cultivo TEXT," +
+                        "tempo_medio_colheita INTEGER," +
+                        "tamanho_porte TEXT," +
                         "latitude REAL," +
                         "longitude REAL," +
                         "caminho_imagem TEXT," +
-
-                        "FOREIGN KEY (nome_cientifico_id) REFERENCES nome_cientifico(id))" // Definição da FK
+                        "uuid TEXT," +
+                        "atualizado_em TEXT," +
+                        "sincronizado_em TEXT," +
+                        "conta_email TEXT," +
+                        "erro_sincronizacao TEXT," +
+                        "FOREIGN KEY (nome_cientifico_id) REFERENCES nome_cientifico(id))"
         );
+        sqLiteDatabase.execSQL("CREATE UNIQUE INDEX idx_semente_uuid ON semente(uuid)");
 
         sqLiteDatabase.execSQL(
                 "CREATE TABLE item_venda (" +
@@ -90,12 +87,36 @@ public class BDEcoSemente extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // A ordem do DROP é importante por causa das chaves estrangeiras
-        db.execSQL("DROP TABLE IF EXISTS item_venda");
-        db.execSQL("DROP TABLE IF EXISTS semente"); // Depende de 'nome_cientifico'
-        db.execSQL("DROP TABLE IF EXISTS venda"); // Depende de 'comprador'
-        db.execSQL("DROP TABLE IF EXISTS comprador");
-        db.execSQL("DROP TABLE IF EXISTS nome_cientifico");
-        onCreate(db);
+        if (oldVersion < 8) {
+            db.execSQL("DROP TABLE IF EXISTS item_venda");
+            db.execSQL("DROP TABLE IF EXISTS semente");
+            db.execSQL("DROP TABLE IF EXISTS venda");
+            db.execSQL("DROP TABLE IF EXISTS comprador");
+            db.execSQL("DROP TABLE IF EXISTS nome_cientifico");
+            onCreate(db);
+            return;
+        }
+        if (oldVersion < 9) {
+            migrarParaVersao9(db);
+        }
+    }
+
+    private void migrarParaVersao9(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE semente ADD COLUMN uuid TEXT");
+        db.execSQL("ALTER TABLE semente ADD COLUMN atualizado_em TEXT");
+        db.execSQL("ALTER TABLE semente ADD COLUMN sincronizado_em TEXT");
+        db.execSQL("ALTER TABLE semente ADD COLUMN conta_email TEXT");
+        db.execSQL("ALTER TABLE semente ADD COLUMN erro_sincronizacao TEXT");
+
+        String agora = DataHora.agora();
+        try (Cursor c = db.rawQuery("SELECT id FROM semente", null)) {
+            while (c.moveToNext()) {
+                ContentValues cv = new ContentValues();
+                cv.put("uuid", UUID.randomUUID().toString());
+                cv.put("atualizado_em", agora);
+                db.update("semente", cv, "id = ?", new String[]{Long.toString(c.getLong(0))});
+            }
+        }
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_semente_uuid ON semente(uuid)");
     }
 }

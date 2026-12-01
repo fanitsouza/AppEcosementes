@@ -31,7 +31,7 @@
         android:layout_marginEnd="16dp"
         android:background="@drawable/edit_text_shape"
         android:drawableEnd="@android:drawable/ic_menu_search"
-        android:hint="Buscar por nome popular..."
+        android:hint="@string/search_seed_hint"
         android:padding="12dp"
         android:textColor="@color/green"
         android:textColorHint="@color/green"
@@ -61,7 +61,24 @@
         app:layout_constraintBottom_toTopOf="@+id/btnv_semente"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/etBuscaSemente" /> <ProgressBar
+        app:layout_constraintTop_toBottomOf="@+id/etBuscaSemente" /> 
+
+    <TextView
+        android:id="@+id/tvListaVazia"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:gravity="center"
+        android:text="@string/empty_seed_list"
+        android:textColor="@color/brown"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/btnv_semente"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/etBuscaSemente" />
+
+    <ProgressBar
     android:id="@+id/pbListSemente"
     style="?android:attr/progressBarStyle"
     android:layout_width="wrap_content"

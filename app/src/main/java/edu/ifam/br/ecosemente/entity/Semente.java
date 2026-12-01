@@ -21,6 +21,12 @@ public class Semente {
 
     private NomeCientifico nomeCientifico;
 
+    private String uuid;
+    private String atualizadoEm;
+    private String sincronizadoEm;
+    private String contaEmail;
+    private String erroSincronizacao;
+
     /**
      * Construtor vazio.
      */
@@ -138,6 +144,25 @@ public class Semente {
 
     public void setNomeCientifico(NomeCientifico nomeCientifico) {
         this.nomeCientifico = nomeCientifico;
+    }
+
+    public String getUuid() { return uuid; }
+    public void setUuid(String uuid) { this.uuid = uuid; }
+
+    public String getAtualizadoEm() { return atualizadoEm; }
+    public void setAtualizadoEm(String atualizadoEm) { this.atualizadoEm = atualizadoEm; }
+
+    public String getSincronizadoEm() { return sincronizadoEm; }
+    public void setSincronizadoEm(String sincronizadoEm) { this.sincronizadoEm = sincronizadoEm; }
+
+    public String getContaEmail() { return contaEmail; }
+    public void setContaEmail(String contaEmail) { this.contaEmail = contaEmail; }
+
+    public String getErroSincronizacao() { return erroSincronizacao; }
+    public void setErroSincronizacao(String erroSincronizacao) { this.erroSincronizacao = erroSincronizacao; }
+
+    public boolean isSincronizada() {
+        return sincronizadoEm != null && atualizadoEm != null && sincronizadoEm.compareTo(atualizadoEm) >= 0;
     }
 
     @NonNull

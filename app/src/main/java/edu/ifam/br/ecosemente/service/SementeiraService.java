@@ -28,7 +28,9 @@ public final class SementeiraService {
                     .addInterceptor(chain -> {
                         Request original = chain.request();
                         String token = SessaoApp.token(app);
-                        if (token == null || original.header("Authorization") != null) {
+                        String caminho = original.url().encodedPath();
+                        boolean rotaPublica = caminho.endsWith("/auth/login") || caminho.endsWith("/auth/cadastro");
+                        if (token == null || rotaPublica || original.header("Authorization") != null) {
                             return chain.proceed(original);
                         }
                         return chain.proceed(original.newBuilder()

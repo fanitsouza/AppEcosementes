@@ -143,7 +143,7 @@ public class ItemVendaAdapter extends RecyclerView.Adapter<ItemVendaViewHolder> 
                 } catch (NumberFormatException e) {
                     // Se o campo de quantidade estiver vazio ou inválido
                     itemVenda.setQuantidade(0);
-                    holder.tvPreco.setText("R$ 0.00");
+                    holder.tvPreco.setText("R$ 0,00");
                 }
             }
 
