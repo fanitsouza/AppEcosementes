@@ -56,7 +56,9 @@
             android:background="@drawable/edit_text_shape"
             android:hint="@string/email"
             android:inputType="textEmailAddress"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/green" />
 
         <EditText
             android:id="@+id/etLoginSenha"
@@ -68,7 +70,9 @@
             android:hint="@string/password"
             android:imeOptions="actionDone"
             android:inputType="textPassword"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/green" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnEntrar"

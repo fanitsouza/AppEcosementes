@@ -49,7 +49,9 @@
             android:hint="@string/name"
             android:inputType="textPersonName|textCapWords"
             android:maxLength="120"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/green" />
 
         <EditText
             android:id="@+id/etCadastroEmail"
@@ -60,7 +62,9 @@
             android:background="@drawable/edit_text_shape"
             android:hint="@string/email"
             android:inputType="textEmailAddress"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/green" />
 
         <EditText
             android:id="@+id/etCadastroSenha"
@@ -71,7 +75,9 @@
             android:background="@drawable/edit_text_shape"
             android:hint="@string/password_hint_new"
             android:inputType="textPassword"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/green" />
 
         <EditText
             android:id="@+id/etCadastroConfirmacao"
@@ -83,7 +89,9 @@
             android:hint="@string/confirm_password"
             android:imeOptions="actionDone"
             android:inputType="textPassword"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/green" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnCriarConta"
