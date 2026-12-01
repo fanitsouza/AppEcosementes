@@ -109,6 +109,14 @@ public final class SincronizadorMatrizes {
         SementeDAO sementeDAO = new SementeDAO(app);
         NomeCientificoDAO nomeDAO = new NomeCientificoDAO(app);
         try {
+            SyncAPI api = SementeiraService.createService(app, SyncAPI.class);
+            if (temInternet(app)) {
+                Resultado problema = conferirServidor(app, api, sementeDAO, email);
+                if (problema != null) {
+                    return problema;
+                }
+            }
+
             List<Semente> pendentes = sementeDAO.listarPendentes(email);
             List<String> exclusoes = sementeDAO.listarExclusoesPendentes(email);
             if (exclusoes.size() > MAX_POR_ENVIO) {
@@ -121,7 +129,6 @@ public final class SincronizadorMatrizes {
                 return new Resultado(Situacao.SEM_INTERNET, 0, 0, app.getString(R.string.sync_sem_internet));
             }
 
-            SyncAPI api = SementeiraService.createService(app, SyncAPI.class);
             int enviadas = 0;
             int erros = 0;
             int removidas = 0;
@@ -193,6 +200,23 @@ public final class SincronizadorMatrizes {
             sementeDAO.close();
             nomeDAO.close();
         }
+    }
+
+    private static Resultado conferirServidor(Context app, SyncAPI api, SementeDAO sementeDAO, String email) {
+        Response<List<String>> resposta;
+        try {
+            resposta = api.uuidsNoServidor().execute();
+        } catch (IOException e) {
+            return null;
+        }
+        if (resposta.code() == 401) {
+            SessaoApp.exigirNovoLogin(app);
+            return new Resultado(Situacao.PRECISA_ENTRAR, 0, 0, app.getString(R.string.sync_precisa_entrar));
+        }
+        if (resposta.isSuccessful() && resposta.body() != null) {
+            sementeDAO.reenviarAusentes(new java.util.HashSet<>(resposta.body()), email);
+        }
+        return null;
     }
 
     private static Resultado parcial(Context app, int enviadas, int erros, Situacao situacao, String mensagem) {

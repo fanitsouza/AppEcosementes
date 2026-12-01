@@ -209,6 +209,26 @@ public class SementeDAO {
         }
     }
 
+    public int reenviarAusentes(java.util.Set<String> noServidor, String email) {
+        ensureOpen();
+        int marcadas = 0;
+        String[] args = new String[]{email == null ? "" : email};
+        try (Cursor c = sqLiteDatabase.rawQuery(
+                "SELECT uuid FROM semente WHERE sincronizado_em IS NOT NULL AND uuid IS NOT NULL"
+                        + " AND (conta_email IS NULL OR conta_email = ?)", args)) {
+            while (c.moveToNext()) {
+                String uuid = c.getString(0);
+                if (!noServidor.contains(uuid)) {
+                    ContentValues cv = new ContentValues();
+                    cv.putNull("sincronizado_em");
+                    sqLiteDatabase.update("semente", cv, "uuid = ?", new String[]{uuid});
+                    marcadas++;
+                }
+            }
+        }
+        return marcadas;
+    }
+
     public void marcarSincronizada(String uuid, String atualizadoEmEnviado, String email) {
         ensureOpen();
         ContentValues cv = new ContentValues();
